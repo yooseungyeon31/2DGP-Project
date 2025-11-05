@@ -38,11 +38,12 @@ while running:
                 player.move_right()  #오른쪽 이동 시작
             elif e.key == SDLK_LEFT:
                 player.move_left()  # 왼쪽 이동 시작
-            elif e.key == SDLK_SPACE:
+            elif e.key == SDLK_a:
                 player.attack_action()  # 공격 시작
         elif e.type == SDL_KEYUP:
             if e.key in (SDLK_LEFT, SDLK_RIGHT):
                 player.stop()
+
 
 
     delay(0.03)

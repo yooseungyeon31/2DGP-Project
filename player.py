@@ -7,7 +7,7 @@ class Idle:
     def enter(self,e):
         self.player.frame =0
         self.player.frame_time = get_time()
-        self.player.dir = 0
+
 
 
 
@@ -31,7 +31,7 @@ class Idle:
         dw = p.idle_frame_w * p.scale
         dh = p.idle_frame_h * p.scale
 
-        if p.facing >= 0:
+        if p.facing ==1:
             p.idle_image.clip_draw(sx, sy, p.idle_frame_w, p.idle_frame_h, p.x, p.y, dw, dh)
         else:
             p.idle_image.clip_composite_draw(sx, sy, p.idle_frame_w, p.idle_frame_h, 0, 'h', p.x, p.y, dw, dh)
@@ -52,14 +52,13 @@ class Move:
         p=self.player
         now = get_time()
         delta = now - p.frame_time
-
         if delta >= p.move_frame_delay:
             p.frame = (p.frame + 1) % p.move_total_frames
             p.frame_time = now
 
-        p.x += p.dir * p.speed
-        p.facing = 1 if p.dir > 0 else -1
-        p.x = clamp(0, p.x, 800)
+        p.x += p.dir * p.speed  # 이동
+        if p.dir != 0:  #이동 중일 때만 방향 갱신
+            p.facing = p.dir
 
     def draw(self):
         p = self.player
@@ -87,6 +86,7 @@ class Attack:
         self.finished = False
 
 
+
     def exit(self,e):
         pass
 
@@ -111,7 +111,7 @@ class Attack:
         dw = p.attack_frame_w * p.scale
         dh = p.attack_frame_h * p.scale
 
-        if p.facing >= 0:
+        if p.facing == 1:
             p.attack_image.clip_draw(sx, sy, p.attack_frame_w, p.attack_frame_h,
                                      p.x + 30, p.y + 10, dw, dh)
         else:
