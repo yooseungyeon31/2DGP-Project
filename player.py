@@ -102,21 +102,21 @@ class Attack:
             if p.attack_frame >= p.attack_total_frames:
                 self.finished = True
 
-def draw(self):
-    p = self.player
-    col = p.attack_frame % p.attack_cols
-    row = p.attack_frame // p.attack_cols
-    sx = col * p.attack_frame_w
-    sy = row * p.attack_frame_h
-    dw = p.attack_frame_w * p.scale
-    dh = p.attack_frame_h * p.scale
+    def draw(self):
+        p = self.player
+        col = p.attack_frame % p.attack_cols
+        row = p.attack_frame // p.attack_cols
+        sx = col * p.attack_frame_w
+        sy = row * p.attack_frame_h
+        dw = p.attack_frame_w * p.scale
+        dh = p.attack_frame_h * p.scale
 
-    if p.facing >= 0:
-        p.attack_image.clip_draw(sx, sy, p.attack_frame_w, p.attack_frame_h,
-                                 p.x + 30, p.y + 10, dw, dh)
-    else:
-        p.attack_image.clip_composite_draw(sx, sy, p.attack_frame_w, p.attack_frame_h,
-                                           0, 'h', p.x - 30, p.y + 10, dw, dh)
+        if p.facing >= 0:
+            p.attack_image.clip_draw(sx, sy, p.attack_frame_w, p.attack_frame_h,
+                                     p.x + 30, p.y + 10, dw, dh)
+        else:
+            p.attack_image.clip_composite_draw(sx, sy, p.attack_frame_w, p.attack_frame_h,
+                                               0, 'h', p.x - 30, p.y + 10, dw, dh)
 
 
 
@@ -198,6 +198,23 @@ class Player:
             self.cur_state.exit(None)
             self.cur_state = new_state
             self.cur_state.enter(None)
+
+
+    #입력 처리 함수
+    # ---------------------------------------------------
+    def move_left(self):
+        self.dir = -1
+        self.facing = -1
+
+    def move_right(self):
+        self.dir = 1
+        self.facing = 1
+
+    def stop(self):
+        self.dir = 0
+
+    def attack_action(self):
+        self.change_state(self.attack)
 
 
 
