@@ -4,17 +4,39 @@ class Idle:
     def __init__(self, player):
         self.player = player
 
-    def enter(self):
-        pass
+    def enter(self,e):
+        self.player.frame =0
+        self.player.frame_time = get_time()
+        self.player.dir = 0
 
-    def exit(self):
+
+
+    def exit(self,e):
         pass
 
     def do(self):
-        pass
+        now = get_time()
+        delta = now - self.player.frame_time
+
+        if delta >= self.player.idle_frame_delay:
+            self.player.frame = (self.player.frame + 1) % self.player.idle_total_frames
+            self.player.frame_time = now
 
     def draw(self):
-        pass
+        p = self.player
+        col = p.frame % p.idle_cols
+        row = p.frame // p.idle_cols
+        sx = col * p.idle_frame_w
+        sy = row * p.idle_frame_h
+        dw = p.idle_frame_w * p.scale
+        dh = p.idle_frame_h * p.scale
+
+        if p.facing >= 0:
+            p.idle_image.clip_draw(sx, sy, p.idle_frame_w, p.idle_frame_h, p.x, p.y, dw, dh)
+        else:
+            p.idle_image.clip_composite_draw(sx, sy, p.idle_frame_w, p.idle_frame_h, 0, 'h', p.x, p.y, dw, dh)
+
+
 # ---------------------------------------------------
 class Player:
     def __init__(self):
@@ -60,14 +82,28 @@ class Player:
         self.frame =0
         self.frame_time = get_time()
 
+        # 상태 객체
+        self.idle = Idle(self)
+
+
+        # 현재 상태는 Idle부터 시작
+        self.cur_state = self.idle
+        self.cur_state.enter(None)
+
+
     def update(self):
-        pass
+        self.cur_state.do()
+
+
 
     def draw(self):
-        pass
+        self.cur_state.draw()
 
     def change_state(self, new_state):
-        pass
+        if self.cur_state != new_state:
+            self.cur_state.exit(None)
+            self.cur_state = new_state
+            self.cur_state.enter(None)
 
 
 
