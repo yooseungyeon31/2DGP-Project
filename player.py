@@ -35,7 +35,45 @@ class Idle:
             p.idle_image.clip_draw(sx, sy, p.idle_frame_w, p.idle_frame_h, p.x, p.y, dw, dh)
         else:
             p.idle_image.clip_composite_draw(sx, sy, p.idle_frame_w, p.idle_frame_h, 0, 'h', p.x, p.y, dw, dh)
+# -----------------------------------------------------------------
+class Move:
+    def __init__(self, player):
+        self.player = player
 
+    def enter(self,e):
+        self.player.frame =0
+        self.player.frame_time = get_time()
+
+
+    def exit(self,e):
+        pass
+
+    def do(self):
+        p=self.player
+        now = get_time()
+        delta = now - p.frame_time
+
+        if delta >= p.move_frame_delay:
+            p.frame = (p.frame + 1) % p.move_total_frames
+            p.frame_time = now
+
+        p.x += p.dir * p.speed
+        p.facing = 1 if p.dir > 0 else -1
+        p.x = clamp(0, p.x, 800)
+
+    def draw(self):
+        p = self.player
+        col = p.frame % p.move_cols
+        row = p.frame // p.move_cols
+        sx = col * p.move_frame_w
+        sy = row * p.move_frame_h
+        dw = p.move_frame_w * p.scale
+        dh = p.move_frame_h * p.scale
+
+        if p.facing >= 0:
+            p.move_image.clip_draw(sx, sy, p.move_frame_w, p.move_frame_h, p.x, p.y, dw, dh)
+        else:
+            p.move_image.clip_composite_draw(sx, sy, p.move_frame_w, p.move_frame_h, 0, 'h', p.x, p.y, dw, dh)
 
 # ---------------------------------------------------
 class Player:
