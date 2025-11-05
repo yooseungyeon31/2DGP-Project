@@ -76,6 +76,51 @@ class Move:
             p.move_image.clip_composite_draw(sx, sy, p.move_frame_w, p.move_frame_h, 0, 'h', p.x, p.y, dw, dh)
 
 # ---------------------------------------------------
+class Attack:
+    def __init__(self, player):
+        self.player = player
+        self.finished = False
+
+    def enter(self,e):
+        self.player.attack_frame = 0
+        self.player.frame_time = get_time()
+        self.finished = False
+
+
+    def exit(self,e):
+        pass
+
+    def do(self):
+        p = self.player
+        now = get_time()
+        delta = now - p.frame_time
+
+        if delta >= p.attack_frame_delay:
+            p.attack_frame += 1
+            p.frame_time = now
+
+            if p.attack_frame >= p.attack_total_frames:
+                self.finished = True
+
+def draw(self):
+    p = self.player
+    col = p.attack_frame % p.attack_cols
+    row = p.attack_frame // p.attack_cols
+    sx = col * p.attack_frame_w
+    sy = row * p.attack_frame_h
+    dw = p.attack_frame_w * p.scale
+    dh = p.attack_frame_h * p.scale
+
+    if p.facing >= 0:
+        p.attack_image.clip_draw(sx, sy, p.attack_frame_w, p.attack_frame_h,
+                                 p.x + 30, p.y + 10, dw, dh)
+    else:
+        p.attack_image.clip_composite_draw(sx, sy, p.attack_frame_w, p.attack_frame_h,
+                                           0, 'h', p.x - 30, p.y + 10, dw, dh)
+
+
+
+# -----------------------
 class Player:
     def __init__(self):
         self.x, self.y = 400, 200
