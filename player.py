@@ -163,10 +163,13 @@ class Player:
         self.attack_frame_delay = 0.08
 
         self.frame =0
+        self.attack_frame = 0
         self.frame_time = get_time()
 
         # 상태 객체
         self.idle = Idle(self)
+        self.move = Move(self)
+        self.attack = Attack(self)
 
 
         # 현재 상태는 Idle부터 시작
@@ -176,6 +179,14 @@ class Player:
 
     def update(self):
         self.cur_state.do()
+
+        # 상태 전환 관리
+        if self.cur_state == self.attack and self.cur_state.finished:
+            self.change_state(self.idle)
+        elif self.cur_state == self.move and self.dir == 0:
+            self.change_state(self.idle)
+        elif self.cur_state == self.idle and self.dir != 0:
+            self.change_state(self.move)
 
 
 
