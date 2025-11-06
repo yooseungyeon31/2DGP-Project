@@ -2,26 +2,24 @@ from pico2d import *
 
 from player import Player
 from stage1 import Stage1
+from zombie import Zombie
 import gameworld
 
 open_canvas(1000, 700)
 
 stage = Stage1()
 player = Player()
+zombie = Zombie()
 
 
 gameworld.add_object(stage, 0)   # 배경
 gameworld.add_object(player, 1)
+gameworld.add_object(zombie, 1)  # 적
 
 running = True
+frame_time = 0.03
 while running:
-    clear_canvas()
 
-    gameworld.update()
-    gameworld.render()
-
-
-    update_canvas()
 
     for e in get_events():
         if e.type == SDL_QUIT:
@@ -48,7 +46,11 @@ while running:
                 player.stop_left_right()
             elif e.key in (SDLK_UP, SDLK_DOWN):
                 player.stop_up_down()
+    gameworld.update()
 
-    delay(0.03)
+    clear_canvas()
+    gameworld.render()
+    update_canvas()
+    delay(frame_time)
 
 close_canvas()
