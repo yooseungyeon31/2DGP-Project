@@ -120,7 +120,7 @@ class Attack:
 
 
 
-# -----------------------
+# ------------------------------------
 class Player:
     def __init__(self):
         self.x, self.y = 400, 200

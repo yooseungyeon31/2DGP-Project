@@ -4,7 +4,7 @@ from player import Player
 from stage1 import Stage1
 import gameworld
 
-open_canvas(1280, 720)
+open_canvas(1000, 700)
 
 stage = Stage1()
 player = Player()
