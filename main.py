@@ -20,6 +20,7 @@ while running:
     gameworld.update()
     gameworld.render()
 
+
     update_canvas()
 
     for e in get_events():
