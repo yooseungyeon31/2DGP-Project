@@ -1,50 +1,42 @@
-# from pico2d import *
-# import game_framework
-# import play_mode
-#
-# open_canvas(800, 600)
-# game_framework.run(play_mode)
-# close_canvas()
-
-
 from pico2d import *
 
 from player import Player
+from stage1 import Stage1
+import gameworld
 
+open_canvas(1280, 720)
 
-open_canvas(800, 600)
-
+stage = Stage1()
 player = Player()
+
+
+gameworld.add_object(stage, 0)   # 배경
+gameworld.add_object(player, 1)
 
 running = True
 while running:
     clear_canvas()
 
-    #  상태 업데이트 & 그리기
-    player.update()
-    player.draw()
+    gameworld.update()
+    gameworld.render()
 
     update_canvas()
 
-    #  입력 처리
-    events = get_events()
-    for e in events:
+    for e in get_events():
         if e.type == SDL_QUIT:
             running = False
         elif e.type == SDL_KEYDOWN:
             if e.key == SDLK_ESCAPE:
                 running = False
             elif e.key == SDLK_RIGHT:
-                player.move_right()  #오른쪽 이동 시작
+                player.move_right()
             elif e.key == SDLK_LEFT:
-                player.move_left()  # 왼쪽 이동 시작
+                player.move_left()
             elif e.key == SDLK_a:
-                player.attack_action()  # 공격 시작
+                player.attack_action()
         elif e.type == SDL_KEYUP:
             if e.key in (SDLK_LEFT, SDLK_RIGHT):
                 player.stop()
-
-
 
     delay(0.03)
 
