@@ -56,9 +56,13 @@ class Move:
             p.frame = (p.frame + 1) % p.move_total_frames
             p.frame_time = now
 
-        p.x += p.dir * p.speed  # 이동
-        if p.dir != 0:  #이동 중일 때만 방향 갱신
-            p.facing = p.dir
+            # x, y축 이동 모두 적용
+            p.x += p.dir_x * p.speed
+            p.y += p.dir_y * p.speed
+
+            # 방향은 x축 기준으로만 갱신 (좌우 반전용)
+            if p.dir_x != 0:
+                p.facing = p.dir_x
 
     def draw(self):
         p = self.player
@@ -124,8 +128,9 @@ class Attack:
 class Player:
     def __init__(self):
         self.x, self.y = 400, 200
-        self.speed = 5
-        self.dir =0
+        self.speed = 7
+        self.dir_x = 0
+        self.dir_y = 0
         self.facing=1
         self.scale = 2.0
 
@@ -183,10 +188,11 @@ class Player:
         # 상태 전환 관리
         if self.cur_state == self.attack and self.cur_state.finished:
             self.change_state(self.idle)
-        elif self.cur_state == self.move and self.dir == 0:
+        elif self.cur_state == self.move and self.dir_x == 0 and self.dir_y == 0:
             self.change_state(self.idle)
-        elif self.cur_state == self.idle and self.dir != 0:
+        elif self.cur_state == self.idle and (self.dir_x != 0 or self.dir_y != 0):
             self.change_state(self.move)
+
 
 
 
@@ -203,18 +209,29 @@ class Player:
     #입력 처리 함수
     # ---------------------------------------------------
     def move_left(self):
-        self.dir = -1
+        self.dir_x = -1
         self.facing = -1
 
     def move_right(self):
-        self.dir = 1
+        self.dir_x = 1
         self.facing = 1
 
-    def stop(self):
-        self.dir = 0
+    def move_up(self):
+        self.dir_y = 1
+
+    def move_down(self):
+        self.dir_y = -1
+
+    def stop_left_right(self):
+        self.dir_x = 0
+
+    def stop_up_down(self):
+        self.dir_y = 0
 
     def attack_action(self):
         self.change_state(self.attack)
+
+
 
 
 
