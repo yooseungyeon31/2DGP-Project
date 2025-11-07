@@ -1,4 +1,7 @@
 from pico2d import *
+import random
+import gameworld
+from zombie import Zombie
 
 class Background:
     def __init__(self):
@@ -40,15 +43,27 @@ class Stage1:
         self.background = Background()
         self.tiles = []
 
-        tile_size = 250  # 타일 크기
-        # 타일들을 이어붙이기
+        tile_size = 250
         for i in range(0, 1280, tile_size):
             self.tiles.append(Tile(i, 0, tile_size))
+
+        #좀비 관련
+        self.last_spawn_time = get_time()
+        self.spawn_interval = 1.0
+        self.zombie_count = 0
+        self.max_zombies = 10
+
+    def update(self):
+        #일정 간격으로 좀비 스폰
+        if self.zombie_count < self.max_zombies and get_time() - self.last_spawn_time > self.spawn_interval:
+            start_x = 900 + self.zombie_count * 50
+            start_y = random.randint(150, 300)
+            zombie = Zombie(start_x, start_y)
+            gameworld.add_object(zombie, 1)
+            self.zombie_count += 1
+            self.last_spawn_time = get_time()
 
     def draw(self):
         self.background.draw()
         for tile in self.tiles:
             tile.draw()
-
-    def update(self):
-        pass
