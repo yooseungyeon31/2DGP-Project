@@ -52,13 +52,12 @@ class Move:
         p=self.player
         now = get_time()
         delta = now - p.frame_time
+
         if delta >= p.move_frame_delay:
             p.frame = (p.frame + 1) % p.move_total_frames
             p.frame_time = now
 
-            # x, y축 이동 모두 적용
-            p.x += p.dir_x * p.speed
-            p.y += p.dir_y * p.speed
+
 
             # 방향은 x축 기준으로만 갱신 (좌우 반전용)
             if p.dir_x != 0:

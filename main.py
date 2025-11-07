@@ -9,12 +9,13 @@ open_canvas(1000, 700)
 
 stage = Stage1()
 player = Player()
-zombie = Zombie()
+
 
 
 gameworld.add_object(stage, 0)   # 배경
 gameworld.add_object(player, 1)
-gameworld.add_object(zombie, 1)  # 적
+
+stage.set_player(player)
 
 running = True
 frame_time = 0.03
