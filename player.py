@@ -232,9 +232,10 @@ class Player:
 
     def get_attack_bb(self):
         p = self
-
-        half_w= (p.attack_frame_w * p.scale)/2
-        half_h= (p.attack_frame_h * p.scale)/2
+        hit_box_width =20  # 공격 범위 가로 크기
+        hit_box_height = 10
+        half_w= hit_box_width / 2
+        half_h= hit_box_height/2
 
         if p.facing == 1:
             center_x = p.x +30
