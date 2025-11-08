@@ -230,6 +230,20 @@ class Player:
     def attack_action(self):
         self.change_state(self.attack)
 
+    def get_attack_bb(self):
+        p = self
+
+        half_w= (p.attack_frame_w * p.scale)/2
+        half_h= (p.attack_frame_h * p.scale)/2
+
+        if p.facing == 1:
+            center_x = p.x +30
+        else:
+            center_x = p.x -30
+
+        center_y = p.y + 10
+
+        return center_x - half_w, center_y - half_h,center_x + half_w, center_y + half_h
 
 
 

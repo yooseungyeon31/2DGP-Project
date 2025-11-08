@@ -17,9 +17,13 @@ class Zombie:
         self.speed = 1
         self.frame_time = 0
         self.frame_delay = 0.3
+        self.dead = False
 
 
     def update(self):
+        if self.dead:
+            return
+
         self.world_x += self.dir * self.speed
 
         self.frame_time += 0.03
@@ -39,7 +43,15 @@ class Zombie:
         if screen_x < -50:
             gameworld.remove_object(self)
 
+            if self in self.stage.zombies:
+                self.stage.zombies.remove(self)
+                self.stage.zombie_count -=1
+
     def draw(self):
+
+        if self.dead:
+            return
+
         if self.stage is None:
             return
 
@@ -48,7 +60,32 @@ class Zombie:
         screen_x = self.world_x - scroll_x
 
 
+
         self.image.clip_draw(self.frame * self.frame_width, 0,
                              self.frame_width, self.frame_height,
                              screen_x, self.world_y,  # self.x -> screen_x, self.y -> self.world_y
                              self.frame_width * self.scale, self.frame_height * self.scale)
+
+    def get_bb(self):
+
+        if self.stage is None:
+            return (0, 0, 0, 0)
+        scroll_x = self.stage.scroll_x
+        screen_x = self.world_x - scroll_x
+
+        half_w = (self.frame_width * self.scale) / 2
+        half_h = (self.frame_height * self.scale) / 2
+        return (screen_x - half_w, self.world_y - half_h,
+                screen_x + half_w, self.world_y + half_h)
+
+    def die(self):
+        if self.dead: return  # 이미 죽었으면 또 죽지 않음
+        self.dead = True
+
+        # 게임 월드에서 즉시 제거
+        gameworld.remove_object(self)
+
+        # 스테이지 관리 리스트에서도 제거
+        if self.stage and self in self.stage.zombies:
+            self.stage.zombies.remove(self)
+            self.stage.zombie_count -= 1

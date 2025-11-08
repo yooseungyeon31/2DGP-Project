@@ -3,6 +3,18 @@ import random
 import gameworld
 from zombie import Zombie
 
+# 충돌판정
+def collide(a,b):
+    left_a, bottom_a, right_a, top_a = a
+    left_b, bottom_b, right_b, top_b = b
+
+    if left_a > right_b: return False
+    if right_a < left_b: return False
+    if top_a < bottom_b: return False
+    if bottom_a > top_b: return False
+
+    return True
+
 class Background:
     def __init__(self):
         self.image = load_image('background1.png')
@@ -65,6 +77,7 @@ class Stage1:
         self.zombie_count = 0
         self.max_zombies = 10
         self.player = None
+        self.zombies = []
 
     def set_player(self, player):
         self.player = player
@@ -93,6 +106,17 @@ class Stage1:
             # Y축 캔버스 이탈 방지
             self.player.y = max(150, min(self.player.y, 600))
 
+        # 충돌 처리 로직
+        if self.player and self.player.cur_state == self.player.attack:
+            player_attack_box = self.player.get_attack_bb()
+
+        #     좀비 순회 충돌 검사
+            for zombie in self.zombies[:]:
+                zombie_body_box = zombie.get_bb()
+
+                if collide(player_attack_box, zombie_body_box):
+                    zombie.die()
+
         #일정 간격으로 좀비 스폰
         if self.zombie_count < self.max_zombies and get_time() - self.last_spawn_time > self.spawn_interval:
 
@@ -102,6 +126,7 @@ class Stage1:
 
             zombie = Zombie(spawn_world_x, start_y, self)
             gameworld.add_object(zombie, 1)
+            self.zombies.append(zombie)
             self.zombie_count += 1
             self.last_spawn_time = get_time()
 
