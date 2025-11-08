@@ -2,9 +2,16 @@ from pico2d import *
 import random
 import gameworld
 
+class ZombieState:
+    IDLE = 0
+    MOVING = 1
+    HIT = 2
+    DYING = 3
+
 class Zombie:
     def __init__(self, x=None, y=None,stage=None):
         self.image = load_image('zombie1.png')
+        self.die_image = load_image('zombie1dead.png')
         self.world_x = x if x is not None else random.randint(700, 900)
         self.world_y = y if y is not None else random.randint(100, 300)
         self.stage = stage
@@ -18,9 +25,32 @@ class Zombie:
         self.frame_time = 0
         self.frame_delay = 0.3
         self.dead = False
+        # 죽는 애니메이션 관련 변수
+        self.cur_state = ZombieState.MOVING  # 초기 상태는 움직이는 중
+        self.die_frame = 0  # 죽는 애니메이션 프레임
+        self.die_total_frames = 4  # 스프라이트 시트의 총 프레임 수
+        self.die_frame_w = self.die_image.w // self.die_total_frames  # 각 프레임 너비
+        self.die_frame_h = self.die_image.h
+        self.die_frame_delay = 0.15  # 죽는 애니메이션 프레임 간 딜레이
+        self.die_start_time = 0.0
 
 
     def update(self):
+
+        if self.cur_state == ZombieState.DYING:
+            # 죽는 애니메이션 프레임 업데이트
+            if get_time() - self.die_start_time >= self.die_frame_delay:
+                self.die_frame += 1
+                self.die_start_time = get_time()
+
+                # 애니메이션이 끝나면 객체 제거
+                if self.die_frame >= self.die_total_frames:
+                    gameworld.remove_object(self)
+                    if self.stage and self in self.stage.zombies:
+                        self.stage.zombies.remove(self)
+                        self.stage.zombie_count -= 1
+            return
+
         if self.dead:
             return
 
@@ -49,13 +79,32 @@ class Zombie:
 
     def draw(self):
 
+        if self.cur_state == ZombieState.DYING:
+            if self.die_frame < self.die_total_frames:  # 애니메이션 프레임 범위 내에서만 그림
+                # 쓰러지는 애니메이션 그리기
+                sx = self.die_frame * self.die_frame_w
+                sy = 0  # 단일 행 스프라이트 시트
+
+                # 쓰러진 후 좌표 보정 필요 (중심점 이동)
+                # 이미지 크기에 따라 정확한 Y값을 찾아야 합니다.
+                # 현재는 대략적으로 -20px 정도 아래로 내립니다.
+                draw_y = self.world_y - 20
+
+                if self.dir == 1:  # 오른쪽으로 가는 좀비는 기본 이미지
+                    self.die_image.clip_draw(sx, sy, self.die_frame_w, self.die_frame_h,
+                                             self.world_x - self.stage.scroll_x, draw_y,
+                                             self.die_frame_w * self.scale, self.die_frame_h * self.scale)
+                else:  # 왼쪽으로 가는 좀비는 반전 (dir == -1)
+                    self.die_image.clip_composite_draw(sx, sy, self.die_frame_w, self.die_frame_h,
+                                                       0, 'h', self.world_x - self.stage.scroll_x, draw_y,
+                                                       self.die_frame_w * self.scale, self.die_frame_h * self.scale)
+            return
+
         if self.dead:
             return
 
         if self.stage is None:
             return
-
-
         scroll_x = self.stage.scroll_x
         screen_x = self.world_x - scroll_x
 
@@ -67,9 +116,12 @@ class Zombie:
                              self.frame_width * self.scale, self.frame_height * self.scale)
 
     def get_bb(self):
+        if self.cur_state == ZombieState.DYING:
+            return 0, 0, 0, 0
 
         if self.stage is None:
             return (0, 0, 0, 0)
+
         scroll_x = self.stage.scroll_x
         screen_x = self.world_x - scroll_x
 
@@ -79,13 +131,10 @@ class Zombie:
                 screen_x + half_w, self.world_y + half_h)
 
     def die(self):
-        if self.dead: return  # 이미 죽었으면 또 죽지 않음
-        self.dead = True
+        if self.dead or self.cur_state == ZombieState.DYING:
+            return
 
-        # 게임 월드에서 즉시 제거
-        gameworld.remove_object(self)
-
-        # 스테이지 관리 리스트에서도 제거
-        if self.stage and self in self.stage.zombies:
-            self.stage.zombies.remove(self)
-            self.stage.zombie_count -= 1
+        self.dead = True  # 죽음 플래그
+        self.cur_state = ZombieState.DYING  # 상태를 죽는 중으로 변경
+        self.die_frame = 0  #죽는 애니메이션 프레임 초기화
+        self.die_start_time = get_time()
