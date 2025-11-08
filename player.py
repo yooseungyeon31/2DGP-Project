@@ -127,7 +127,7 @@ class Attack:
 class Player:
     def __init__(self):
         self.x, self.y = 400, 200
-        self.speed = 7
+        self.speed = 4
         self.dir_x = 0
         self.dir_y = 0
         self.facing=1
