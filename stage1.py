@@ -43,7 +43,7 @@ class Tile:
         screen_x = self.x - scroll_x
        # 왼쪽 아래 기준으로 정확히 이어짐
         Tile.image.clip_draw_to_origin(0, 0, Tile.image.w, Tile.image.h,
-                                       self.x, self.y, self.size, self.size)
+                                       screen_x, self.y, self.size, self.size)
 
 
 class Stage1:
@@ -109,3 +109,5 @@ class Stage1:
         self.background.draw(self.scroll_x)
         for tile in self.tiles:
             tile.draw(self.scroll_x)
+
+
