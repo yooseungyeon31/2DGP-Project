@@ -40,10 +40,14 @@ def run(start_mode):
     stack = [start_mode]
     start_mode.init()
 
+    from pico2d import delay
+
     while (running):
         stack[-1].handle_events()
         stack[-1].update()
         stack[-1].draw()
+
+        delay(0.03)
 
     # repeatedly delete the top of the stack
     while (len(stack) > 0):

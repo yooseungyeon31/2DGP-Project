@@ -28,7 +28,13 @@ def update():
 
 def draw():
     clear_canvas()
-    image.draw(1000, 700)
+    # 캔버스 크기 가져오기
+    canvas_w = get_canvas_width()
+    canvas_h = get_canvas_height()
+
+
+    image.draw(canvas_w // 2, canvas_h // 2, canvas_w, canvas_h)
+
     update_canvas()
 
 
