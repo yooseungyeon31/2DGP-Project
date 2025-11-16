@@ -5,6 +5,7 @@ import game_framework
 import gameworld
 from player import Player
 from stage1 import Stage1
+from stage2 import Stage2
 from zombie import Zombie
 from ui import UI
 import title_mode
@@ -12,6 +13,7 @@ import title_mode
 player = None
 stage = None
 ui = None
+current_stage_level = 1
 
 
 
@@ -47,30 +49,53 @@ def handle_events():
 
 
 def init():
-    global player, stage, ui
+    global player, stage, ui,current_stage_level
 
-    stage = Stage1()
+
     player = Player()
     ui = UI(player)
 
+    current_stage_level = 2
+    stage = Stage1()
     gameworld.add_object(stage, 0)  # 배경
+
     gameworld.add_object(player, 1)
 
     stage.set_player(player)
 
-    heart_image = load_image('heart.png')
+
 
 def finish():
     gameworld.clear()  # 게임 월드를 비웁니다.
     global player, stage, ui
     del player
-    del stage
+
     del ui
 
 
 def update():
     gameworld.update()
     ui.update()
+
+    global stage, current_stage_level
+
+    if stage.is_cleared:
+        if current_stage_level == 1:
+            print("PlayMode: Stage 1 클리어 감지! Stage 2로 전환합니다.")
+
+            stage.cleanup()  #Stage 1의 좀비/알약 청소
+            gameworld.remove_object(stage)  #  Stage 1 객체 제거
+
+            current_stage_level = 2  # 레벨 변경
+            stage = Stage2()  # Stage 2 객체 생성
+
+            gameworld.add_object(stage, 0)  # Stage 2 객체 추가
+            stage.set_player(player)  #살아있는 player를 넘겨줌
+
+        elif current_stage_level == 2:
+            #Stage 2가 클리어되면 엔딩으로
+            print("PlayMode: Stage 2 클리어 감지! 엔딩으로...")
+            game_framework.change_mode(title_mode)  # (임시로 타이틀로)
 
 
 def draw():

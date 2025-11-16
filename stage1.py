@@ -43,7 +43,7 @@ class Background:
 
 
 class Tile:
-    # ... (수정 없음) ...
+
     image = None
 
     def __init__(self, x, y, size):
@@ -85,15 +85,16 @@ class Stage1:
         self.zombies_defeated_count = 0
         self.drop_indices = random.sample(range(self.total_zombies_required), 7)
 
-        # ⭐️ [추가] 클리어 상태 플래그
+        #  클리어 상태 플래그
         self.stage_cleared = False
         self.clear_time = 0.0  # 클리어한 시간을 기록
+        self.is_cleared = False # 스테이지 클리어 여부
 
     def set_player(self, player):
         self.player = player
 
     def report_death(self, zombie=None):
-        # ⭐️ [수정] 좀비가 죽어도, 스테이지가 클리어된 상태면 코인 드랍 안 함
+        # 좀비가 죽어도, 스테이지가 클리어된 상태면 코인 드랍 안 함
         if self.stage_cleared:
             self.zombies_defeated_count += 1
             print(f"클리어 후 처치: {self.zombies_defeated_count} / {self.total_zombies_required}")
@@ -110,7 +111,7 @@ class Stage1:
 
     def update(self):
         if self.player:
-            # ... (플레이어 이동/스크롤/Y축 제한 코드는 수정 없음) ...
+
             scroll_lock_x = 400
             self.player.x = scroll_lock_x
             if self.player.dir_x > 0:
@@ -122,10 +123,9 @@ class Stage1:
             self.scroll_x = max(0, min(self.scroll_x, self.max_scroll_x))
             self.player.y += self.player.dir_y * self.player.speed
             self.player.y = max(150, min(self.player.y, 600))
-            # (Y축 이동 코드가 두 번 중복되어 있었는데, 하나는 지워도 됩니다.
-            # 지금은 그냥 두어도 큰 문제는 없습니다.)
 
-        # 1. 플레이어 공격 <-> 좀비 (수정 없음)
+
+        # 1. 플레이어 공격 <-> 좀비
         if self.player and self.player.cur_state == self.player.attack:
             player_attack_box = self.player.get_attack_bb()
             for zombie in self.zombies[:]:
@@ -133,7 +133,7 @@ class Stage1:
                 if collide(player_attack_box, zombie_body_box):
                     zombie.die()
 
-        # 2. 좀비가 플레이어와 부딪혔는지 검사 (수정 없음)
+        # 2. 좀비가 플레이어와 부딪혔는지 검사
         invincibility_duration = 1.0
         if self.player and self.player.hp > 0 and \
                 (get_time() - self.player.last_hit_time > invincibility_duration):
@@ -145,8 +145,8 @@ class Stage1:
                         self.player.get_hit()
                         break
 
-        # 3. ⭐️ [수정] 플레이어 몸 <-> 알약 (들여쓰기 수정!)
-        # (이전 코드는 좀비 루프 안에 있어서 비효율적이었습니다)
+        # 3. 플레이어 몸 <-> 알약
+
         if self.player and self.player.hp > 0:
             player_body_box = self.player.get_bb()
             for pill in self.life_pills[:]:
@@ -156,7 +156,7 @@ class Stage1:
                     gameworld.remove_object(pill)
                     break  # 알약은 한 번에 하나만 먹기
 
-        # ⭐️ [수정] 좀비 스폰 (스테이지 클리어 시 스폰 중지)
+        # 좀비 스폰 로직
         if not self.stage_cleared and \
                 self.total_spawned_count < self.total_zombies_required and \
                 self.zombie_count < self.max_zombies and \
@@ -172,7 +172,7 @@ class Stage1:
             self.total_spawned_count += 1
             print(f"스폰: {self.total_spawned_count} / {self.total_zombies_required}")  # (테스트용 출력)
 
-        # ⭐️ [수정] 스테이지 클리어 로직 (5초 지연)
+        #스테이지 클리어 로직
 
         # 1. "클리어했는지" 감지
         if self.zombies_defeated_count == self.total_zombies_required and not self.stage_cleared:
@@ -180,13 +180,19 @@ class Stage1:
             self.stage_cleared = True  # 1. 플래그를 켠다
             self.clear_time = get_time()  # 2. 현재 시간을 기록한다
 
-        # 2. "클리어했다면" 5초 후에 모드를 변경
-        if self.stage_cleared:
-            if get_time() - self.clear_time > 5.0:
-                print("5초가 지나 타이틀 화면으로 이동합니다...")
-                game_framework.change_mode(title_mode)
-                self.stage_cleared = False  # (리셋)
-                self.zombies_defeated_count = -1  # (다시 실행 안 되게)
+            # 2. 클리어했다면 5초 후에 모드를 변경
+            if self.stage_cleared:
+                if get_time() - self.clear_time > 5.0:
+                    print("5초가 지나 스테이지 2로 이동합니다...")
+                    self.is_cleared = True
+
+    def cleanup(self):
+        for z in self.zombies:
+            gameworld.remove_object(z)
+        for p in self.life_pills:
+            gameworld.remove_object(p)
+        self.zombies.clear()
+        self.life_pills.clear()
 
     def draw(self):
         self.background.draw(self.scroll_x)
