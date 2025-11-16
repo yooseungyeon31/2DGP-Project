@@ -132,7 +132,7 @@ class Player:
         self.dir_y = 0
         self.facing=1
         self.scale = 2.0
-        self.hp = 3
+        self.hp = 10
         self.last_hit_time = 0.0
 
 

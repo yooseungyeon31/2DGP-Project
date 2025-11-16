@@ -6,10 +6,14 @@ import gameworld
 from player import Player
 from stage1 import Stage1
 from zombie import Zombie
+from ui import UI
 import title_mode
 
 player = None
 stage = None
+ui = None
+
+
 
 
 def handle_events():
@@ -39,32 +43,38 @@ def handle_events():
 
 
 def init():
-    global player, stage
+    global player, stage, ui
 
     stage = Stage1()
     player = Player()
+    ui = UI(player)
 
     gameworld.add_object(stage, 0)  # 배경
     gameworld.add_object(player, 1)
 
     stage.set_player(player)
 
+    heart_image = load_image('heart.png')
 
 def finish():
     gameworld.clear()  # 게임 월드를 비웁니다.
-    global player, stage
+    global player, stage, ui
     del player
     del stage
+    del ui
 
 
 def update():
     gameworld.update()
+    ui.update()
 
 
 def draw():
     clear_canvas()
     gameworld.render()
+    ui.draw()
     update_canvas()
+
 
 
 def pause(): pass
