@@ -24,21 +24,25 @@ def handle_events():
         elif event.type == SDL_KEYDOWN:
             if event.key == SDLK_ESCAPE:
                 game_framework.change_mode(title_mode)
-            elif event.key == SDLK_RIGHT:
-                player.move_right()
-            elif event.key == SDLK_LEFT:
-                player.move_left()
-            elif event.key == SDLK_UP:
-                player.move_up()
-            elif event.key == SDLK_DOWN:
-                player.move_down()
-            elif event.key == SDLK_a:
-                player.attack_action()
+
+            if player.cur_state != player.dead:
+                if event.key == SDLK_RIGHT:
+                    player.move_right()
+                elif event.key == SDLK_LEFT:
+                    player.move_left()
+                elif event.key == SDLK_UP:
+                    player.move_up()
+                elif event.key == SDLK_DOWN:
+                    player.move_down()
+                elif event.key == SDLK_a:
+                    player.attack_action()
+
         elif event.type == SDL_KEYUP:
-            if event.key in (SDLK_LEFT, SDLK_RIGHT):
-                player.stop_left_right()
-            elif event.key in (SDLK_UP, SDLK_DOWN):
-                player.stop_up_down()
+            if player.cur_state != player.dead:
+                if event.key in (SDLK_LEFT, SDLK_RIGHT):
+                    player.stop_left_right()
+                elif event.key in (SDLK_UP, SDLK_DOWN):
+                    player.stop_up_down()
 
 
 
