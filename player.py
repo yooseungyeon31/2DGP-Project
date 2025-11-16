@@ -215,6 +215,13 @@ class Player:
             print("Player is dead!")
             pass
 
+    def get_bb(self):
+        box_width = 40
+        box_height = 80
+        half_w = box_width / 2
+        half_h = box_height / 2
+        return self.x - half_w, self.y - half_h, self.x + half_w, self.y + half_h
+
 
     #입력 처리 함수
     # ---------------------------------------------------
