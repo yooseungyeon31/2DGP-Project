@@ -1,4 +1,64 @@
 from pico2d import *
+import game_framework
+
+class Dead:
+    def __init__(self,player):
+        self.player = player
+        self.finished = False
+        self.finish_time = 0.0
+    def enter(self,e):
+        self.player.frame = 0
+        self.player.frame_time = get_time()
+        self.finished = False
+        self.player.dir_x = 0
+        self.player.dir_y = 0
+
+    def exit(self,e):
+        pass
+
+    def do(self, title_mode=None):
+        p = self.player
+
+        # 1. 애니메이션이 이미 끝났다면
+        if self.finished:
+            # ⭐️ 3초 후에 타이틀 화면으로 돌아가기 (게임 오버)
+            if get_time() - self.finish_time > 3.0:
+                game_framework.change_mode(title_mode)
+            return
+
+        # 2. 애니메이션 재생
+        now = get_time()
+        delta = now - p.frame_time
+
+        if delta >= p.dead_frame_delay:
+            p.frame += 1
+            p.frame_time = now
+
+            # 3. 마지막 프레임에 도달하면
+            if p.frame >= p.dead_total_frames:
+                p.frame = p.dead_total_frames - 1  # 마지막 프레임(8)에 고정
+                self.finished = True
+                self.finish_time = get_time()  # 끝난 시간 기록
+
+    def draw(self):
+        p = self.player
+
+        # 스프라이트 시트 분석 (3x3 grid, 총 9프레임)
+        col = p.frame % p.dead_cols
+        row = p.frame // p.dead_cols
+        sx = col * p.dead_frame_w
+        sy = p.dead_image.h - (row + 1) * p.dead_frame_h
+
+        dw = p.dead_frame_w * p.scale
+        dh = p.dead_frame_h * p.scale
+
+        # 죽을 땐 항상 마지막으로 바라보던 방향을 유지
+        if p.facing == 1:
+            p.dead_image.clip_draw(sx, sy, p.dead_frame_w, p.dead_frame_h, p.x, p.y, dw, dh)
+        else:
+            p.dead_image.clip_composite_draw(sx, sy, p.dead_frame_w, p.dead_frame_h, 0, 'h', p.x, p.y, dw, dh)
+
+
 
 class Idle:
     def __init__(self, player):
@@ -132,7 +192,7 @@ class Player:
         self.dir_y = 0
         self.facing=1
         self.scale = 2.0
-        self.hp = 10
+        self.hp = 5
         self.last_hit_time = 0.0
         self.life_pills = 0
 
@@ -141,11 +201,13 @@ class Player:
         self.move_image = load_image('player_move.png')
         self.idle_image = load_image('player_idle.png')
         self.attack_image = load_image('player_attack1.png')
+        self.dead_image = load_image('player_dead.png')
 
         #스프라이트 시트 정의
         self.move_cols, self.move_rows = 6, 2
         self.idle_cols, self.idle_rows = 4, 1
         self.attack_cols, self.attack_rows = 6, 1
+        self.dead_cols, self.dead_rows = 3, 3
 
         # 각 이미지별 프레임 크기 계산
         # move
@@ -163,11 +225,16 @@ class Player:
         self.attack_frame_h = self.attack_image.h // self.attack_rows
         self.attack_total_frames = self.attack_cols * self.attack_rows
 
+        # dead
+        self.dead_frame_w = self.dead_image.w // self.dead_cols
+        self.dead_frame_h = self.dead_image.h // self.dead_rows
+        self.dead_total_frames = self.dead_cols * self.dead_rows
 
         #프레임 전환 속도
         self.move_frame_delay = 0.05
         self.idle_frame_delay = 0.15
         self.attack_frame_delay = 0.08
+        self.dead_frame_delay = 0.15
 
         self.frame =0
         self.attack_frame = 0
@@ -177,6 +244,7 @@ class Player:
         self.idle = Idle(self)
         self.move = Move(self)
         self.attack = Attack(self)
+        self.dead = Dead(self)
 
 
         # 현재 상태는 Idle부터 시작
@@ -195,6 +263,9 @@ class Player:
         elif self.cur_state == self.idle and (self.dir_x != 0 or self.dir_y != 0):
             self.change_state(self.move)
 
+        if self.cur_state == self.dead:
+            return
+
 
 
 
@@ -208,13 +279,17 @@ class Player:
             self.cur_state.enter(None)
 
     def get_hit(self):
+
+        if self.cur_state == self.dead:
+            return
+
         self.hp -=1
         self.last_hit_time = get_time()
         print(f"Player got hit! HP: {self.hp}")
 
         if self.hp <= 0:
             print("Player is dead!")
-            pass
+            self.change_state(self.dead)
 
     def get_bb(self):
         box_width = 40
