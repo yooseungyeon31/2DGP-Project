@@ -11,7 +11,7 @@ class LifePill:
             LifePill.image = load_image('Pill.png')
         self.world_x, self.world_y = x, y
         self.stage = stage
-        self.size = 30  # 알약 크기
+        self.size = 40  # 알약 크기
 
     def update(self):
         # 코인은 그냥 제자리에 떠 있습니다.

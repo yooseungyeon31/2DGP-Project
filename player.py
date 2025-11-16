@@ -225,8 +225,8 @@ class Player:
 
     def collect_life_pill(self):
         self.life_pills += 1
-        self.hp += 1
-        print(f"코인 획득! 총 {self.life_pills}개")
+
+        print(f"알약 획득! 총 {self.life_pills}개")
 
 
     #입력 처리 함수
