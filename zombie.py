@@ -45,6 +45,9 @@ class Zombie:
 
                 # 애니메이션이 끝나면 객체 제거
                 if self.die_frame >= self.die_total_frames:
+
+                    if self.stage:
+                        self.stage.report_death()
                     gameworld.remove_object(self)
                     if self.stage and self in self.stage.zombies:
                         self.stage.zombies.remove(self)
@@ -85,16 +88,14 @@ class Zombie:
                 sx = self.die_frame * self.die_frame_w
                 sy = 0  # 단일 행 스프라이트 시트
 
-                # 쓰러진 후 좌표 보정 필요 (중심점 이동)
-                # 이미지 크기에 따라 정확한 Y값을 찾아야 합니다.
-                # 현재는 대략적으로 -20px 정도 아래로 내립니다.
+
                 draw_y = self.world_y - 20
 
                 if self.dir == 1:  # 오른쪽으로 가는 좀비는 기본 이미지
                     self.die_image.clip_draw(sx, sy, self.die_frame_w, self.die_frame_h,
                                              self.world_x - self.stage.scroll_x, draw_y,
                                              self.die_frame_w * self.scale, self.die_frame_h * self.scale)
-                else:  # 왼쪽으로 가는 좀비는 반전 (dir == -1)
+                else:  # 왼쪽으로 가는 좀비는 반전
                     self.die_image.clip_composite_draw(sx, sy, self.die_frame_w, self.die_frame_h,
                                                        0, 'h', self.world_x - self.stage.scroll_x, draw_y,
                                                        self.die_frame_w * self.scale, self.die_frame_h * self.scale)

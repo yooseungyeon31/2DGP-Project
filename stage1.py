@@ -74,14 +74,23 @@ class Stage1:
 
         #좀비 관련
         self.last_spawn_time = get_time()
-        self.spawn_interval = 1.0
-        self.zombie_count = 0
-        self.max_zombies = 10
+        self.spawn_interval = 1.0  # 스폰 간격은 1초
+        self.zombie_count = 0  # 1. 현재 화면에 있는 좀비 수
+        self.max_zombies = 10  # 2. 화면에 동시에 있을 수 있는 최대 좀비 수
         self.player = None
         self.zombies = []
 
+        self.total_spawned_count = 0  # 3. 지금까지 스폰된 좀비 수
+        self.total_zombies_required = 30  # 4. 목표 스폰 수
+        self.zombies_defeated_count = 0  # 5. 총 처치한 좀비 수
+
     def set_player(self, player):
         self.player = player
+
+    def report_death(self):
+        self.zombies_defeated_count += 1 # 잡은 좀비 수 1 증가
+
+
 
     def update(self):
 
@@ -135,17 +144,23 @@ class Stage1:
                         break
 
         #일정 간격으로 좀비 스폰
-        if self.zombie_count < self.max_zombies and get_time() - self.last_spawn_time > self.spawn_interval:
-
+        if self.total_spawned_count < self.total_zombies_required and \
+                self.zombie_count < self.max_zombies and \
+                get_time() - self.last_spawn_time > self.spawn_interval:
             spawn_world_x = (get_canvas_width() - 100) + self.scroll_x + random.randint(0, 100)
             start_y = random.randint(150, 300)
-
 
             zombie = Zombie(spawn_world_x, start_y, self)
             gameworld.add_object(zombie, 1)
             self.zombies.append(zombie)
             self.zombie_count += 1
             self.last_spawn_time = get_time()
+            self.total_spawned_count += 1  #총 스폰 카운트 증가
+
+        if self.zombies_defeated_count == self.total_zombies_required:
+            print("===== STAGE CLEAR!=====")
+
+
 
     def draw(self):
         self.background.draw(self.scroll_x)
