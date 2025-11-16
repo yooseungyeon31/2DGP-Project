@@ -1,7 +1,8 @@
 from pico2d import *
 import random
 import gameworld
-from zombie import Zombie
+from zombie import Zombie, ZombieState
+
 
 # 충돌판정
 def collide(a,b):
@@ -109,13 +110,29 @@ class Stage1:
         # 충돌 처리 로직
         if self.player and self.player.cur_state == self.player.attack:
             player_attack_box = self.player.get_attack_bb()
-
-        #     좀비 순회 충돌 검사
             for zombie in self.zombies[:]:
                 zombie_body_box = zombie.get_bb()
-
                 if collide(player_attack_box, zombie_body_box):
                     zombie.die()
+
+        # 2. 좀비가 플레이어와 부딪혔는지 검사
+        invincibility_duration = 1.0  # 1초 무적 시간
+
+        if self.player and self.player.hp > 0 and \
+                (get_time() - self.player.last_hit_time > invincibility_duration):
+
+            player_body_box = self.player.get_bb()  # 플레이어 몸통 박스
+
+            for zombie in self.zombies:
+                # 살아있는 좀비만 충돌 검사
+                if zombie.cur_state != ZombieState.DYING:
+                    zombie_body_box = zombie.get_bb()
+
+                    if collide(player_body_box, zombie_body_box):
+                        # 부딪혔다면 플레이어 피격 함수 호출
+                        self.player.get_hit()
+                        # 한 대 맞으면 이번 프레임의 충돌 검사는 중지
+                        break
 
         #일정 간격으로 좀비 스폰
         if self.zombie_count < self.max_zombies and get_time() - self.last_spawn_time > self.spawn_interval:
