@@ -47,7 +47,8 @@ class Zombie:
                 if self.die_frame >= self.die_total_frames:
 
                     if self.stage:
-                        self.stage.report_death()
+                        self.stage.report_death(self)
+
                     gameworld.remove_object(self)
                     if self.stage and self in self.stage.zombies:
                         self.stage.zombies.remove(self)

@@ -134,6 +134,7 @@ class Player:
         self.scale = 2.0
         self.hp = 10
         self.last_hit_time = 0.0
+        self.life_pills = 0
 
 
         # 이미지 로드
@@ -221,6 +222,11 @@ class Player:
         half_w = box_width / 2
         half_h = box_height / 2
         return self.x - half_w, self.y - half_h, self.x + half_w, self.y + half_h
+
+    def collect_life_pill(self):
+        self.life_pills += 1
+        self.hp += 1
+        print(f"코인 획득! 총 {self.life_pills}개")
 
 
     #입력 처리 함수

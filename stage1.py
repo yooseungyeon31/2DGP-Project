@@ -2,6 +2,9 @@ from pico2d import *
 import random
 import gameworld
 from zombie import Zombie, ZombieState
+from pill import LifePill
+import game_framework
+import title_mode
 
 
 # 충돌판정
@@ -79,16 +82,27 @@ class Stage1:
         self.max_zombies = 10  # 2. 화면에 동시에 있을 수 있는 최대 좀비 수
         self.player = None
         self.zombies = []
+        self.life_pills = []
 
         self.total_spawned_count = 0  # 3. 지금까지 스폰된 좀비 수
         self.total_zombies_required = 30  # 4. 목표 스폰 수
         self.zombies_defeated_count = 0  # 5. 총 처치한 좀비 수
+        self.drop_indices = random.sample(range(self.total_zombies_required), 7)
+
 
     def set_player(self, player):
         self.player = player
 
-    def report_death(self):
-        self.zombies_defeated_count += 1 # 잡은 좀비 수 1 증가
+    def report_death(self, zombie=None):
+        if self.zombies_defeated_count in self.drop_indices:
+            # 좀비가 죽은 위치에 코인 생성
+            coin = LifePill(zombie.world_x, zombie.world_y, self)
+            gameworld.add_object(coin, 1)
+            self.life_pills.append(coin)
+            print(f"{self.zombies_defeated_count + 1}번째 좀비, 코인 드랍!")
+
+        self.zombies_defeated_count += 1  #처치 카운트를 여기서 올립니다.
+        print(f"처치: {self.zombies_defeated_count} / {self.total_zombies_required}")
 
 
 
@@ -98,14 +112,15 @@ class Stage1:
             #플레이어의 x좌표를 화면의 특정 위치
             scroll_lock_x = 400
             self.player.x = scroll_lock_x
-
-
             if self.player.dir_x > 0:  # 오른쪽으로 이동
                 if self.scroll_x < self.max_scroll_x:
                     self.scroll_x += self.player.speed
             elif self.player.dir_x < 0:  # 왼쪽으로 이동
                 if self.scroll_x > 0:
                     self.scroll_x -= self.player.speed
+            self.scroll_x = max(0, min(self.scroll_x, self.max_scroll_x))
+            self.player.y += self.player.dir_y * self.player.speed
+            self.player.y = max(150, min(self.player.y, 600))
 
             # 스크롤 값 범위 고정
             self.scroll_x = max(0, min(self.scroll_x, self.max_scroll_x))
@@ -142,6 +157,15 @@ class Stage1:
                         self.player.get_hit()
                         # 한 대 맞으면 이번 프레임의 충돌 검사는 중지
                         break
+                # 플레이어 몸 <-> 코인
+                if self.player and self.player.hp > 0:
+                    player_body_box = self.player.get_bb()
+                    for pill in self.life_pills[:]:  # (리스트 복사본 순회)
+                        if collide(player_body_box, pill.get_bb()):
+                            self.player.collect_life_pill()  # 1. 플레이어 주머니에 추가
+                            self.life_pills.remove(pill)  # 2. 맵 목록에서 제거
+                            gameworld.remove_object(pill)  # 3. 게임 월드에서 제거
+
 
         #일정 간격으로 좀비 스폰
         if self.total_spawned_count < self.total_zombies_required and \
@@ -159,6 +183,7 @@ class Stage1:
 
         if self.zombies_defeated_count == self.total_zombies_required:
             print("===== STAGE CLEAR!=====")
+            self.zombies_defeated_count = -1
 
 
 
