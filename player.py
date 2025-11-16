@@ -132,6 +132,8 @@ class Player:
         self.dir_y = 0
         self.facing=1
         self.scale = 2.0
+        self.hp = 3
+        self.last_hit_time = 0.0
 
 
         # 이미지 로드
@@ -203,6 +205,15 @@ class Player:
             self.cur_state.exit(None)
             self.cur_state = new_state
             self.cur_state.enter(None)
+
+    def get_hit(self):
+        self.hp -=1
+        self.last_hit_time = get_time()
+        print(f"Player got hit! HP: {self.hp}")
+
+        if self.hp <= 0:
+            print("Player is dead!")
+            pass
 
 
     #입력 처리 함수
