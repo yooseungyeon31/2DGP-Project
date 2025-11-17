@@ -22,7 +22,7 @@ class Obstacle:
 
         self.frame_width = 28
         self.frame_height = 29
-        self.scale = 2.0
+        self.scale = 4.0
         # 애니메이션 프레임 정보
         self.animations = {
             Obstacle.STATE_FALLING: [
