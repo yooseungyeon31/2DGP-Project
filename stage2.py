@@ -3,6 +3,7 @@ import random
 import gameworld
 from boss import Boss  # (보스 파일 준비되면 사용)
 from pill import LifePill
+from obstacle import Obstacle
 import game_framework
 import title_mode
 
@@ -55,9 +56,17 @@ class Stage2:
         self.boss.set_stage(self)
 
         self.life_pills = []
+        self.obstacles = []
         self.is_cleared = False
 
+    def add_obstacle(self, obs):
+        self.obstacles.append(obs)
+        gameworld.add_object(obs, 1)  # (플레이어/보스와 같은 레이어)
 
+    #  장애물이 스스로 제거될 때 호출할 함수
+    def remove_obstacle(self, obs):
+        if obs in self.obstacles:
+            self.obstacles.remove(obs)
 
 
     def set_player(self, player):
@@ -97,15 +106,32 @@ class Stage2:
                 if collide(player_body_box, boss_body_box):
                     self.player.get_hit()
 
+                    # 장애물 <-> 플레이어 충돌
+                    invincibility_duration = 1.0
+                    if self.player and self.player.hp > 0 and \
+                            (get_time() - self.player.last_hit_time > invincibility_duration):
+                        player_body_box = self.player.get_bb()
+
+                        #  중인 모든 장애물과 충돌 검사
+                        for obs in self.obstacles[:]:  # [:] (리스트 복사본 순회)
+                            if collide(player_body_box, obs.get_bb()):
+                                print("Player HIT by Obstacle!")
+                                self.player.get_hit()
+                                obs.remove()  # 장애물은 1회용
+                                break
+
 
     def cleanup(self):
 
-        if self.boss:  #보스가 남아있으면 제거
+        if self.boss:
             gameworld.remove_object(self.boss)
             self.boss = None
         for p in self.life_pills:
             gameworld.remove_object(p)
-        self.life_pills.clear()
+            # 스테이지 종료 시 모든 장애물 제거
+        for obs in self.obstacles[:]:
+            gameworld.remove_object(obs)
+        self.obstacles.clear()
 
     def draw(self):
         # 1. 배경 그리기
