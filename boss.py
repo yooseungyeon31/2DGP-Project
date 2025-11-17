@@ -4,7 +4,7 @@ import gameworld
 
 
 class BossState:
-    IDLE, ATTACK = range(2)  # 예시: IDLE, ATTACK 상태
+    IDLE, ATTACK = range(2)
 
 
 # ---------------------------------------------------
@@ -14,12 +14,8 @@ class Boss:
 
         self.image = load_image('boss_attack.png')
 
-        self.x, self.y = 800, 200
+        self.x, self.y = 500, 400
         self.scale = 4
-
-
-
-
         self.frame_width = 152
         self.frame_height = 114
 
@@ -33,7 +29,7 @@ class Boss:
             ]
         }
 
-        self.cur_state = BossState.ATTACK
+        self.cur_state = BossState.IDLE
         self.frame_index = 0
         self.frame_time = get_time()
         self.animation_speed = 0.1
@@ -41,13 +37,17 @@ class Boss:
         self.hp = 20
         self.stage = None
 
+        self.start_time = get_time()
+        self.player = None
+        self.move_speed = 2.0
+
     def set_stage(self, stage):  # Stage2에서 보스를 만들 때 이 함수를 호출해야 함
         self.stage = stage
 
     def get_bb(self):
         # 충돌 박스 크기 조절
-        half_w = (self.frame_width * self.scale) / 2 - 20  # 20은 충돌박스 여유
-        half_h = (self.frame_height * self.scale) / 2 - 20
+        half_w = (self.frame_width * self.scale) / 2 - 240  # 20은 충돌박스 여유
+        half_h = (self.frame_height * self.scale) / 2 - 120
         return self.x - half_w, self.y - half_h, self.x + half_w, self.y + half_h
 
     def get_hit(self):
@@ -71,11 +71,27 @@ class Boss:
             self.frame_time = get_time()
 
     def update(self):
+
+        if self.cur_state == BossState.IDLE and get_time() - self.start_time >3.0:
+            self.change_state(BossState.ATTACK)
+
+
         # 애니메이션 업데이트
         current_animation_frames = self.animations[self.cur_state]
         if get_time() - self.frame_time > self.animation_speed:
             self.frame_index = (self.frame_index + 1) % len(current_animation_frames)
             self.frame_time = get_time()
+
+        if self.cur_state == BossState.ATTACK:
+            if self.player:
+                distance = self.player.x - self.x
+
+                if distance > 10:
+                    self.x += self.move_speed
+                elif distance < -10:
+                    self.x -= self.move_speed
+
+            self.x = max(20, min(self.x, get_canvas_width()-20))
 
 
 
@@ -91,3 +107,6 @@ class Boss:
 
 
         draw_rectangle(*self.get_bb())
+
+    def set_player(self, player):
+        self.player = player
