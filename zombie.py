@@ -127,8 +127,25 @@ class Zombie:
         scroll_x = self.stage.scroll_x
         screen_x = self.world_x - scroll_x
 
-        half_w = (self.frame_width * self.scale) / 2
-        half_h = (self.frame_height * self.scale) / 2
+
+
+        #원래 전체 크기 계산
+        full_w = (self.frame_width * self.scale)
+        full_h = (self.frame_height * self.scale)
+
+        #겹침을 쉽게 하도록 박스를
+
+        padding_x_ratio = 0.40  # 40%
+        padding_y_ratio = 0.20  # 20%
+
+        #실제 판정 박스 크기 계산
+        box_width = full_w * (1.0 - padding_x_ratio)  # (159 * 0.6 = 약 95)
+        box_height = full_h * (1.0 - padding_y_ratio)  # (171 * 0.8 = 약 137)
+
+        #절반 크기 계산
+        half_w = box_width / 2
+        half_h = box_height / 2
+
         return (screen_x - half_w, self.world_y - half_h,
                 screen_x + half_w, self.world_y + half_h)
 
