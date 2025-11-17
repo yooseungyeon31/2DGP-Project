@@ -6,7 +6,7 @@ class Obstacle:
 
     def __init__(self, x, stage):
         if Obstacle.image is None:
-            Obstacle.image = load_image('position.png')
+            Obstacle.image = load_image('poision.png')
 
         self.stage = stage
         self.x = x
