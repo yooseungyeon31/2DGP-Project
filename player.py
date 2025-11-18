@@ -110,6 +110,10 @@ class Move:
 
     def do(self):
         p=self.player
+
+        p.x += p.dir_x * p.speed
+        p.y += p.dir_y * p.speed
+
         now = get_time()
         delta = now - p.frame_time
 
@@ -128,7 +132,9 @@ class Move:
         col = p.frame % p.move_cols
         row = p.frame // p.move_cols
         sx = col * p.move_frame_w
-        sy = row * p.move_frame_h
+
+        sy = p.move_image.h - (row + 1) * p.move_frame_h
+
         dw = p.move_frame_w * p.scale
         dh = p.move_frame_h * p.scale
 
@@ -213,7 +219,7 @@ class Player:
         # move
         self.move_frame_w = self.move_image.w // self.move_cols
         self.move_frame_h = self.move_image.h // self.move_rows
-        self.move_total_frames = self.move_cols * self.move_rows
+        self.move_total_frames = 10
 
         # idle
         self.idle_frame_w = self.idle_image.w // self.idle_cols
