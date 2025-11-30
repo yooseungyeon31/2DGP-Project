@@ -1,3 +1,5 @@
+# boss.py
+
 from pico2d import *
 import gameworld
 import random
@@ -12,14 +14,12 @@ class BossState:
 
 class Boss:
     def __init__(self):
+        # --- 기본 설정
         self.image = load_image('boss_attack.png')
-
         self.x, self.y = 500, 400
         self.scale = 4
         self.frame_width = 152
         self.frame_height = 114
-
-        # 애니메이션 프레임 정보
         self.animations = {
             BossState.IDLE: [(0, 0, self.frame_width, self.frame_height)],
             BossState.ATTACK: [
@@ -28,54 +28,55 @@ class Boss:
                 (self.frame_width * 2, 0, self.frame_width, self.frame_height)
             ]
         }
-
         self.cur_state = BossState.IDLE
         self.frame_index = 0
         self.frame_time = get_time()
         self.animation_speed = 0.1
-
-        # [수정] 최대 체력 변수 추가 (비율 계산용)
-        self.max_hp = 20
-        self.hp = self.max_hp
-        self.stage = None
-
         self.start_time = get_time()
         self.player = None
         self.move_speed = 2.0
+        self.stage = None
 
-        # [체력바 이미지 로드]
-        self.hp_bar_frame_image = load_image('boss_hp_bar_frame.png')  # 612x408
-        self.hp_bar_fill_image = load_image('boss_hp_bar_fill.png')  # 417x52
+        # --- 체력 관련 설정 ---
+        self.max_hp = 20
+        self.hp = self.max_hp
 
-        # [설정] 화면에 보여질 크기 조정 (이미지가 너무 커서 축소함)
-        # 프레임(612x408) -> 화면에서는 약 절반 크기로 (300x200)
-        self.ui_scale = 0.5
-        self.frame_draw_w = int(612 * self.ui_scale)
-        self.frame_draw_h = int(408 * self.ui_scale)
 
-        # 초록색 바(417x52) -> 화면 크기
-        self.fill_max_w = int(417 * self.ui_scale)
-        self.fill_h = int(52 * self.ui_scale)
+        self.hp_frame_image = load_image('boss_hp_frame.png')
+        self.hp_red_bar_image = load_image('boss_hp.png')
 
-        # 초록색 바의 원본 이미지 크기
-        self.fill_src_w = 417
-        self.fill_src_h = 52
 
-        # 위치 보정 (보스 머리 위)
-        self.hp_bar_y_offset = 150
+        self.ui_scale = 0.7
+
+        # 3. 화면에 그려질 프레임 크기 설정
+        self.frame_draw_w = int(self.hp_frame_image.w * self.ui_scale)
+        self.frame_draw_h = int(self.hp_frame_image.h * self.ui_scale)
+
+
+        self.bar_max_draw_w = int(self.frame_draw_w * 0.9) # 프레임 너비의 95%
+        self.bar_draw_h = int(self.frame_draw_h * 0.7)      # 프레임 높이의 80%
+
+        # 프레임 중앙 대비 빨간색 바의 위치 오프셋
+
+        self.bar_offset_x = 0
+        self.bar_offset_y = 0
+
+        # 체력바 UI의 화면 고정 Y 위치
+        self.hp_bar_fixed_y = get_canvas_height() - 60
+
+
 
     def set_stage(self, stage):
         self.stage = stage
 
     def get_bb(self):
-        half_w = (self.frame_width * self.scale) / 2 - 80  # 박스 크기 미세 조정
+        half_w = (self.frame_width * self.scale) / 2 - 100
         half_h = (self.frame_height * self.scale) / 2 - 50
         return self.x - half_w, self.y - half_h, self.x + half_w, self.y + half_h
 
     def get_hit(self):
-        # [수정] hasattr 체크 제거 (init에서 초기화하므로 불필요)
         self.hp -= 1
-        print(f"Boss HP: {self.hp}/{self.max_hp}")  # 디버깅용 출력
+
         if self.hp <= 0:
             self.die()
 
@@ -94,7 +95,6 @@ class Boss:
         if self.cur_state == BossState.IDLE and get_time() - self.start_time > 3.0:
             self.change_state(BossState.ATTACK)
 
-        # 애니메이션 업데이트
         current_animation_frames = self.animations[self.cur_state]
         if get_time() - self.frame_time > self.animation_speed:
             self.frame_index = (self.frame_index + 1) % len(current_animation_frames)
@@ -107,59 +107,53 @@ class Boss:
                     self.x += self.move_speed
                 elif distance < -10:
                     self.x -= self.move_speed
-            self.x = max(20, min(self.x, get_canvas_width() - 20))
+            self.x = max(20, min(self.x, get_canvas_width()-20))
 
-
-
+    # --- [새로운 체력바 그리기 함수] ---
     def draw_hp_bar(self):
         if self.hp < 0: return
 
-
         screen_width = get_canvas_width()
-        screen_height = get_canvas_height()
 
-        bar_x = screen_width // 2  # 화면 가로 중앙
-        bar_y = screen_height - 50  # 화면 위쪽에서 50픽셀 아래
+        # 1. 프레임 그리기 위치
+        frame_draw_x = screen_width // 2
+        frame_draw_y = self.hp_bar_fixed_y
 
-
-
-            #프레임그리기
-        self.hp_bar_frame_image.draw(
-            bar_x, bar_y,
+        # 회색 프레임 먼저 그리기
+        self.hp_frame_image.draw(
+            frame_draw_x, frame_draw_y,
             self.frame_draw_w, self.frame_draw_h
         )
 
-            # 초록색 바 채우기
+        #  빨간색 바 그리기
         rate = self.hp / self.max_hp
         if rate < 0: rate = 0
 
-        current_src_w = int(self.fill_src_w * rate)
-        current_draw_w = int(self.fill_max_w * rate)
+        # 현재 체력 비율에 맞는 너비 계산
+        current_bar_draw_w = int(self.bar_max_draw_w * rate)
 
-            # 왼쪽 정렬 계산
-        left_edge_x = bar_x - (self.fill_max_w / 2)
-        draw_pos_x = left_edge_x + (current_draw_w / 2)
+        if current_bar_draw_w > 0:
+            # 왼쪽 정렬을 위한 X 좌표 계산
+            # (프레임 중앙) - (최대 너비 절반) + (현재 너비 절반) + 오프셋
+            bar_draw_x = (frame_draw_x - self.bar_max_draw_w / 2) + (current_bar_draw_w / 2) + self.bar_offset_x
+            bar_draw_y = frame_draw_y + self.bar_offset_y
 
-        if current_src_w > 0:
-            self.hp_bar_fill_image.clip_draw(
-                0, 0, current_src_w, self.fill_src_h,
-                draw_pos_x, bar_y,
-                current_draw_w, self.fill_h
+
+            self.hp_red_bar_image.draw(
+                bar_draw_x, bar_draw_y,
+                current_bar_draw_w, self.bar_draw_h
             )
 
     def draw(self):
         x_offset, y_offset, w, h = self.animations[self.cur_state][self.frame_index]
-
         self.image.clip_draw(
             x_offset, y_offset, w, h,
             self.x, self.y,
             self.frame_width * self.scale, self.frame_height * self.scale
         )
+        # draw_rectangle(*self.get_bb()) # 충돌박스 확인용
 
-        draw_rectangle(*self.get_bb())  # 충돌박스 확인용
-
-
-        self.draw_hp_bar()
+        self.draw_hp_bar() # 체력바 그리기 호출
 
     def set_player(self, player):
         self.player = player
