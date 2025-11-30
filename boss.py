@@ -70,8 +70,8 @@ class Boss:
         self.stage = stage
 
     def get_bb(self):
-        half_w = (self.frame_width * self.scale) / 2 - 100
-        half_h = (self.frame_height * self.scale) / 2 - 50
+        half_w = (self.frame_width * self.scale) / 2 - 220
+        half_h = (self.frame_height * self.scale) / 2 - 130
         return self.x - half_w, self.y - half_h, self.x + half_w, self.y + half_h
 
     def get_hit(self):
@@ -151,7 +151,7 @@ class Boss:
             self.x, self.y,
             self.frame_width * self.scale, self.frame_height * self.scale
         )
-        # draw_rectangle(*self.get_bb()) # 충돌박스 확인용
+        draw_rectangle(*self.get_bb()) # 충돌박스 확인용
 
         self.draw_hp_bar() # 체력바 그리기 호출
 
