@@ -3,8 +3,9 @@
 from pico2d import *
 import gameworld
 import random
-from obstacle import Obstacle
 
+
+# from obstacle import Obstacle
 
 class BossState:
     IDLE, ATTACK = range(2)
@@ -40,32 +41,26 @@ class Boss:
         # --- 체력 관련 설정 ---
         self.max_hp = 20
         self.hp = self.max_hp
-        self.visual_hp = self.max_hp
 
 
         self.hp_frame_image = load_image('boss_hp_frame.png')
         self.hp_red_bar_image = load_image('boss_hp.png')
 
-
         self.ui_scale = 0.7
 
-        # 3. 화면에 그려질 프레임 크기 설정
+        # 화면에 그려질 프레임 크기 설정
         self.frame_draw_w = int(self.hp_frame_image.w * self.ui_scale)
         self.frame_draw_h = int(self.hp_frame_image.h * self.ui_scale)
 
-
-        self.bar_max_draw_w = int(self.frame_draw_w * 0.9) # 프레임 너비의 95%
-        self.bar_draw_h = int(self.frame_draw_h * 0.7)      # 프레임 높이의 80%
+        self.bar_max_draw_w = int(self.frame_draw_w * 0.9)  # 프레임 너비의 90%
+        self.bar_draw_h = int(self.frame_draw_h * 0.7)  # 프레임 높이의 70%
 
         # 프레임 중앙 대비 빨간색 바의 위치 오프셋
-
         self.bar_offset_x = 0
         self.bar_offset_y = 0
 
         # 체력바 UI의 화면 고정 Y 위치
         self.hp_bar_fixed_y = get_canvas_height() - 60
-
-
 
     def set_stage(self, stage):
         self.stage = stage
@@ -73,16 +68,13 @@ class Boss:
     def get_bb(self):
         half_w = (self.frame_width * self.scale) / 2 - 270
         half_h = (self.frame_height * self.scale) / 2 - 170
-        # 충돌 박스 중심점 이동
 
         bb_offset_x = -30
         bb_offset_y = 0
 
-        # 오프셋이 적용된 새로운 중심점 계산
         center_x = self.x + bb_offset_x
         center_y = self.y + bb_offset_y
 
-        #최종 충돌 박스 좌표 반환
         return center_x - half_w, center_y - half_h, center_x + half_w, center_y + half_h
 
     def get_hit(self):
@@ -119,44 +111,36 @@ class Boss:
                     self.x += self.move_speed
                 elif distance < -10:
                     self.x -= self.move_speed
-            self.x = max(20, min(self.x, get_canvas_width()-20))
-            # visual_hp가 실제 hp보다 크다면 천천히 줄어듦
-        if self.visual_hp > self.hp:
-                # 감소 속도 조절 (숫자가 클수록 빨리 줄어듦)
-            self.visual_hp -= 0.05
 
-                # 오차 보정 (거의 다 줄어들었으면 실제 hp랑 맞춤)
-        if self.visual_hp < self.hp:
-            self.visual_hp = self.hp
-    # --- [새로운 체력바 그리기 함수] ---
+            self.x = max(20, min(self.x, get_canvas_width() - 20))
+
+
+
+
     def draw_hp_bar(self):
         if self.hp < 0: return
 
         screen_width = get_canvas_width()
 
-        # 1. 프레임 그리기 위치
         frame_draw_x = screen_width // 2
         frame_draw_y = self.hp_bar_fixed_y
 
-        # 회색 프레임 먼저 그리기
+        # 회색 프레임 그리기
         self.hp_frame_image.draw(
             frame_draw_x, frame_draw_y,
             self.frame_draw_w, self.frame_draw_h
         )
 
-        #  빨간색 바 그리기
-        rate = self.visual_hp / self.max_hp
+        # 빨간색 바 그리기
+
+        rate = self.hp / self.max_hp
         if rate < 0: rate = 0
 
-        # 현재 체력 비율에 맞는 너비 계산
         current_bar_draw_w = int(self.bar_max_draw_w * rate)
 
         if current_bar_draw_w > 0:
-            # 왼쪽 정렬을 위한 X 좌표 계산
-            # (프레임 중앙) - (최대 너비 절반) + (현재 너비 절반) + 오프셋
             bar_draw_x = (frame_draw_x - self.bar_max_draw_w / 2) + (current_bar_draw_w / 2) + self.bar_offset_x
             bar_draw_y = frame_draw_y + self.bar_offset_y
-
 
             self.hp_red_bar_image.draw(
                 bar_draw_x, bar_draw_y,
@@ -170,9 +154,9 @@ class Boss:
             self.x, self.y,
             self.frame_width * self.scale, self.frame_height * self.scale
         )
-        draw_rectangle(*self.get_bb()) # 충돌박스 확인용
+        # draw_rectangle(*self.get_bb()) # 충돌박스 확인용
 
-        self.draw_hp_bar() # 체력바 그리기 호출
+        self.draw_hp_bar()
 
     def set_player(self, player):
         self.player = player
