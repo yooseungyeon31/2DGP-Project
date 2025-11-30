@@ -40,6 +40,7 @@ class Boss:
         # --- 체력 관련 설정 ---
         self.max_hp = 20
         self.hp = self.max_hp
+        self.visual_hp = self.max_hp
 
 
         self.hp_frame_image = load_image('boss_hp_frame.png')
@@ -70,15 +71,26 @@ class Boss:
         self.stage = stage
 
     def get_bb(self):
-        half_w = (self.frame_width * self.scale) / 2 - 220
-        half_h = (self.frame_height * self.scale) / 2 - 130
-        return self.x - half_w, self.y - half_h, self.x + half_w, self.y + half_h
+        half_w = (self.frame_width * self.scale) / 2 - 270
+        half_h = (self.frame_height * self.scale) / 2 - 170
+        # 충돌 박스 중심점 이동
+
+        bb_offset_x = -30
+        bb_offset_y = 0
+
+        # 오프셋이 적용된 새로운 중심점 계산
+        center_x = self.x + bb_offset_x
+        center_y = self.y + bb_offset_y
+
+        #최종 충돌 박스 좌표 반환
+        return center_x - half_w, center_y - half_h, center_x + half_w, center_y + half_h
 
     def get_hit(self):
-        self.hp -= 1
-
-        if self.hp <= 0:
-            self.die()
+        if self.hp > 0:
+            self.hp -= 1
+            # print(f"Boss Hit! HP: {self.hp}")
+            if self.hp <= 0:
+                self.die()
 
     def die(self):
         if self.stage:
@@ -108,7 +120,14 @@ class Boss:
                 elif distance < -10:
                     self.x -= self.move_speed
             self.x = max(20, min(self.x, get_canvas_width()-20))
+            # visual_hp가 실제 hp보다 크다면 천천히 줄어듦
+        if self.visual_hp > self.hp:
+                # 감소 속도 조절 (숫자가 클수록 빨리 줄어듦)
+            self.visual_hp -= 0.05
 
+                # 오차 보정 (거의 다 줄어들었으면 실제 hp랑 맞춤)
+        if self.visual_hp < self.hp:
+            self.visual_hp = self.hp
     # --- [새로운 체력바 그리기 함수] ---
     def draw_hp_bar(self):
         if self.hp < 0: return
@@ -126,7 +145,7 @@ class Boss:
         )
 
         #  빨간색 바 그리기
-        rate = self.hp / self.max_hp
+        rate = self.visual_hp / self.max_hp
         if rate < 0: rate = 0
 
         # 현재 체력 비율에 맞는 너비 계산
