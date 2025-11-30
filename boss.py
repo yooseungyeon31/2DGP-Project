@@ -8,7 +8,7 @@ import random
 # from obstacle import Obstacle
 
 class BossState:
-    IDLE, ATTACK = range(2)
+    IDLE, ATTACK, DEAD = range(3)
 
 
 # ---------------------------------------------------
@@ -17,8 +17,9 @@ class Boss:
     def __init__(self):
         # --- 기본 설정
         self.image = load_image('boss_attack.png')
+        self.dead_image = load_image('boss_dead.png')
         self.x, self.y = 500, 400
-        self.scale = 4
+        self.scale = 5
         self.frame_width = 152
         self.frame_height = 114
         self.animations = {
@@ -38,8 +39,11 @@ class Boss:
         self.move_speed = 2.0
         self.stage = None
 
+        # 죽은 시간 기록용 변수
+        self.dead_start_time = 0
+
         # --- 체력 관련 설정 ---
-        self.max_hp = 20
+        self.max_hp = 5
         self.hp = self.max_hp
 
 
@@ -66,8 +70,12 @@ class Boss:
         self.stage = stage
 
     def get_bb(self):
-        half_w = (self.frame_width * self.scale) / 2 - 270
-        half_h = (self.frame_height * self.scale) / 2 - 170
+
+        if self.cur_state == BossState.DEAD:
+            return -1000, -1000, -1000, -1000
+
+        half_w = (self.frame_width * self.scale) / 2 - 350
+        half_h = (self.frame_height * self.scale) / 2 - 200
 
         bb_offset_x = -30
         bb_offset_y = 0
@@ -78,6 +86,10 @@ class Boss:
         return center_x - half_w, center_y - half_h, center_x + half_w, center_y + half_h
 
     def get_hit(self):
+
+        # 이미 죽어있으면 맞지 않음
+        if self.cur_state == BossState.DEAD:
+            return
         if self.hp > 0:
             self.hp -= 1
             # print(f"Boss Hit! HP: {self.hp}")
@@ -85,9 +97,10 @@ class Boss:
                 self.die()
 
     def die(self):
-        if self.stage:
-            self.stage.report_death()
-        gameworld.remove_object(self)
+        # 바로 삭제하지 않고 DEAD 상태로 변경
+        if self.cur_state != BossState.DEAD:
+            self.cur_state = BossState.DEAD
+            self.dead_start_time = get_time()  # 죽은 시간 기록
 
     def change_state(self, new_state):
         if self.cur_state != new_state:
@@ -96,6 +109,15 @@ class Boss:
             self.frame_time = get_time()
 
     def update(self):
+
+        if self.cur_state == BossState.DEAD:
+            # 죽은지 3초가 지나면 완전히 제거
+            if get_time() - self.dead_start_time > 3.0:
+                if self.stage:
+                    self.stage.report_death()
+                gameworld.remove_object(self)
+            return
+
         if self.cur_state == BossState.IDLE and get_time() - self.start_time > 3.0:
             self.change_state(BossState.ATTACK)
 
@@ -148,15 +170,19 @@ class Boss:
             )
 
     def draw(self):
-        x_offset, y_offset, w, h = self.animations[self.cur_state][self.frame_index]
-        self.image.clip_draw(
-            x_offset, y_offset, w, h,
-            self.x, self.y,
-            self.frame_width * self.scale, self.frame_height * self.scale
-        )
-        # draw_rectangle(*self.get_bb()) # 충돌박스 확인용
+        if self.cur_state == BossState.DEAD:
 
-        self.draw_hp_bar()
+            self.dead_image.draw(self.x, self.y - 50, self.dead_image.w * self.scale, self.dead_image.h * self.scale)
+        else:
+            # 살아있을 때만 애니메이션과 HP바 그림
+            x_offset, y_offset, w, h = self.animations[self.cur_state][self.frame_index]
+            self.image.clip_draw(
+                x_offset, y_offset, w, h,
+                self.x, self.y,
+                self.frame_width * self.scale, self.frame_height * self.scale
+            )
+            # draw_rectangle(*self.get_bb()) # 충돌박스 확인용
+            self.draw_hp_bar()
 
     def set_player(self, player):
         self.player = player
