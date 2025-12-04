@@ -1,6 +1,7 @@
 from pico2d import *
 import game_framework
 import title_mode
+import gameover_mode
 
 
 
@@ -130,6 +131,8 @@ class Player:
     def draw(self):
         self.cur_state.draw()
 
+        draw_rectangle(*self.get_bb())
+
     def change_state(self, new_state):
         if self.cur_state != new_state:
             self.cur_state.exit(None)
@@ -183,11 +186,11 @@ class Player:
     def attack_action(self):
         self.change_state(self.attack)
 
-    # [수정] 공격 충돌 박스 (크게 만들기)
+    #  공격 충돌 박스
     def get_attack_bb(self):
         p = self
 
-        # 공격 범위 크기 (원하는 만큼 숫자를 키우세요)
+        # 공격 범위 크기
         hit_box_width = 80
         hit_box_height = 80
 
@@ -292,11 +295,13 @@ class Dead:
     def exit(self, e):
         pass
 
-    def do(self, title_mode=None):
+
+
+    def do(self):
         p = self.player
         if self.finished:
-            if get_time() - self.finish_time > 3.0:
-                game_framework.change_mode(title_mode)
+            if get_time() - self.finish_time > 1.0:
+                    game_framework.change_mode(gameover_mode)  # <--- 여기를 gameover_mode로 변경
             return
         now = get_time()
         delta = now - p.frame_time
