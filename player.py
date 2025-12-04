@@ -301,7 +301,7 @@ class Dead:
         p = self.player
         if self.finished:
             if get_time() - self.finish_time > 1.0:
-                    game_framework.change_mode(gameover_mode)  # <--- 여기를 gameover_mode로 변경
+                    game_framework.push_mode(gameover_mode)  # <--- 여기를 gameover_mode로 변경
             return
         now = get_time()
         delta = now - p.frame_time
