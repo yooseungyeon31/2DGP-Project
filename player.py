@@ -136,6 +136,10 @@ class Player:
 
         draw_rectangle(*self.get_bb())
 
+        if self.cur_state == self.attack:
+
+            draw_rectangle(*self.get_attack_bb())
+
     def change_state(self, new_state):
         if self.cur_state != new_state:
             self.cur_state.exit(None)
@@ -205,7 +209,7 @@ class Player:
         p = self
 
         # 공격 범위 크기
-        hit_box_width = 80
+        hit_box_width = 50
         hit_box_height = 80
 
         half_w = hit_box_width / 2
