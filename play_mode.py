@@ -1,6 +1,7 @@
 from pico2d import *
 import game_framework
 import gameworld
+import gameclear_mode
 from player import Player
 from stage1 import Stage1
 from stage2 import Stage2
@@ -96,7 +97,7 @@ def update():
 
         elif current_stage_level == 2:
             print("PlayMode: Stage 2 클리어! 엔딩으로...")
-            game_framework.change_mode(title_mode)
+            game_framework.push_mode(gameclear_mode)
 
 
 
