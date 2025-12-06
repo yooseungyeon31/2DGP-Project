@@ -29,30 +29,28 @@ class UI:
         if hasattr(self.player, 'stage') and self.player.stage:
             current_stage = self.player.stage
 
+            # 보스 스테이지가 아닐 때 좀비 텍스트
+            if self.player.is_boss_stage == False:
 
-            if hasattr(current_stage, 'zombies_defeated_count') and hasattr(current_stage,
+                if hasattr(current_stage, 'zombies_defeated_count') and hasattr(current_stage,
                                                                                 'total_zombies_required'):
-                # 변수 가져오기
-                kill_count = current_stage.zombies_defeated_count
-                total_req = current_stage.total_zombies_required
+                    kill_count = current_stage.zombies_defeated_count
+                    total_req = current_stage.total_zombies_required
 
-                text_content = f'Zombies: {kill_count} / {total_req}'
-                # 글자 위치
-                tx = get_canvas_width() - 300
-                ty = get_canvas_height() - 50
+                    text_content = f'Zombies: {kill_count} / {total_req}'
 
+                    tx = get_canvas_width() - 300
+                    ty = get_canvas_height() - 50
+                    offset = 2
 
-                #테두리 그리기
+                    # 테두리 그리기
+                    self.font.draw(tx - offset, ty, text_content, (255, 255, 255))
+                    self.font.draw(tx + offset, ty, text_content, (255, 255, 255))
+                    self.font.draw(tx, ty - offset, text_content, (255, 255, 255))
+                    self.font.draw(tx, ty + offset, text_content, (255, 255, 255))
 
-                offset = 2  # 테두리 두께
-
-                self.font.draw(tx - offset, ty, text_content, (255, 255, 255))  # 좌
-                self.font.draw(tx + offset, ty, text_content, (255, 255, 255))  # 우
-                self.font.draw(tx, ty - offset, text_content, (255, 255, 255))  # 하
-                self.font.draw(tx, ty + offset, text_content, (255, 255, 255))  # 상
-
-
-                self.font.draw(tx, ty, text_content, (255, 0, 0))
+                    # 글자 그리기
+                    self.font.draw(tx, ty, text_content, (255, 0, 0))
 
 
 
