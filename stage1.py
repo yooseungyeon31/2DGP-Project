@@ -2,7 +2,7 @@ from pico2d import *
 import random
 import gameworld
 from zombie import Zombie, ZombieState
-from pill import LifePill
+from heart import HeartItem
 import game_framework
 import title_mode
 
@@ -92,23 +92,22 @@ class Stage1:
 
     def set_player(self, player):
         self.player = player
+        self.player.is_boss_stage = False
 
     def report_death(self, zombie=None):
-        # 좀비가 죽어도, 스테이지가 클리어된 상태면 코인 드랍 안 함
         if self.stage_cleared:
             self.zombies_defeated_count += 1
-            print(f"클리어 후 처치: {self.zombies_defeated_count} / {self.total_zombies_required}")
             return
 
         if self.zombies_defeated_count in self.drop_indices:
-            coin = LifePill(zombie.world_x, zombie.world_y, self)
-            gameworld.add_object(coin, 1)
-            self.life_pills.append(coin)
-            print(f"{self.zombies_defeated_count + 1}번째 좀비, 코인 드랍!")
+            # [수정] HeartItem 생성
+            heart = HeartItem(zombie.world_x, zombie.world_y, self)
+            gameworld.add_object(heart, 1)
+            self.life_pills.append(heart)
+            print(f"체력(하트) 드랍!")
 
         self.zombies_defeated_count += 1
         print(f"처치: {self.zombies_defeated_count} / {self.total_zombies_required}")
-
     def update(self):
         if self.player:
 
@@ -133,27 +132,17 @@ class Stage1:
                 if collide(player_attack_box, zombie_body_box):
                     zombie.die()
 
-        # 2. 좀비가 플레이어와 부딪혔는지 검사
-        invincibility_duration = 1.0
-        if self.player and self.player.hp > 0 and \
-                (get_time() - self.player.last_hit_time > invincibility_duration):
-            player_body_box = self.player.get_bb()
-            for zombie in self.zombies:
-                if zombie.cur_state != ZombieState.DYING:
-                    zombie_body_box = zombie.get_bb()
-                    if collide(player_body_box, zombie_body_box):
-                        self.player.get_hit()
-                        break
+
 
         # 3. 플레이어 몸 <-> 알약
 
-        if self.player and self.player.hp > 0:
+        if self.player:
             player_body_box = self.player.get_bb()
-            for pill in self.life_pills[:]:
-                if collide(player_body_box, pill.get_bb()):
-                    self.player.collect_life_pill()
-                    self.life_pills.remove(pill)
-                    gameworld.remove_object(pill)
+            for heart in self.life_pills[:]:
+                if collide(player_body_box, heart.get_bb()):
+                    self.player.collect_heart()
+                    self.life_pills.remove(heart)
+                    gameworld.remove_object(heart)
                     break  # 알약은 한 번에 하나만 먹기
 
         # 좀비 스폰 로직
