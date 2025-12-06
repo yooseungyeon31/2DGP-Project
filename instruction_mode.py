@@ -24,8 +24,7 @@ def draw():
     # 화면 중앙 좌표 계산
     cx, cy = get_canvas_width() // 2, get_canvas_height() // 2
 
-
-    image.draw(cx, cy)
+    image.draw(cx, cy, get_canvas_width(), get_canvas_height())
 
     update_canvas()
 
