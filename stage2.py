@@ -2,14 +2,14 @@ from pico2d import *
 import random
 import gameworld
 from boss import Boss
-from pill import LifePill
+from heart import HeartItem
 from obstacle import Obstacle
 import game_framework
 import title_mode
 
 
 class Background:
-    # ... (수정 없음) ...
+
     def __init__(self):
         self.image = load_image('background2.png')
         self.width = get_canvas_width()
@@ -22,7 +22,7 @@ class Background:
         pass
 
 
-# ... (collide 함수 수정 없음) ...
+
 def collide(a, b):
     left_a, bottom_a, right_a, top_a = a
     left_b, bottom_b, right_b, top_b = b
@@ -83,7 +83,7 @@ class Stage2:
             obs = Obstacle(spawn_x, self)
             self.add_obstacle(obs)
 
-    # ... (add_obstacle, remove_obstacle, set_player, report_death 수정 없음) ...
+
     def add_obstacle(self, obs):
         self.obstacles.append(obs)
         gameworld.add_object(obs, 1)
@@ -92,10 +92,14 @@ class Stage2:
         if obs in self.obstacles:
             self.obstacles.remove(obs)
 
+
+
     def set_player(self, player):
         self.player = player
 
+
         self.player.is_boss_stage = True
+
         if self.boss:
             self.boss.set_player(player)
 
@@ -108,9 +112,10 @@ class Stage2:
             self.player.x += self.player.dir_x * self.player.speed
             self.player.x = max(20, min(self.player.x, get_canvas_width() - 20))
             # Y축 이동
-            self.player.y += self.player.dir_y * self.player.speed
-            self.player.y = max(150, min(self.player.y, 600))
+            limit_y_top = get_canvas_height() // 2+50
+            limit_y_bottom = 80
 
+            self.player.y = max(limit_y_bottom, min(self.player.y, limit_y_top))
             #  플레이어 공격 <-> 보스
             if self.player.cur_state == self.player.attack and self.boss and self.boss.hp > 0:
 
