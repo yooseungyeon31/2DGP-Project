@@ -58,6 +58,22 @@ class Zombie:
         if self.dead:
             return
 
+        if self.stage:
+            # 현재 좀비의 화면상 위치 계산
+            screen_x = self.world_x - self.stage.scroll_x
+
+            # 플레이어의 위치
+            player_x = self.stage.player.x
+
+            # 좀비가 플레이어보다 왼쪽에 있으면 -> 오른쪽(1)으로 이동 (뒤쫓아옴)
+            if screen_x < player_x:
+                self.dir = 1
+            # 좀비가 플레이어보다 오른쪽에 있으면 -> 왼쪽(-1)으로 이동 (마주보고 옴)
+            else:
+                self.dir = -1
+
+
+
         self.world_x += self.dir * self.speed
 
         self.frame_time += 0.03
@@ -66,20 +82,6 @@ class Zombie:
             self.frame_time = 0
 
 
-
-        if self.stage is None:
-            return
-        scroll_x = self.stage.scroll_x
-
-        screen_x = self.world_x - scroll_x
-
-
-        if screen_x < -50:
-            gameworld.remove_object(self)
-
-            if self in self.stage.zombies:
-                self.stage.zombies.remove(self)
-                self.stage.zombie_count -=1
 
     def draw(self):
 
