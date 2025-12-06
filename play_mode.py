@@ -99,13 +99,17 @@ def update():
             game_framework.change_mode(title_mode)
 
 
-def draw():
-    clear_canvas()
-    gameworld.render()
 
+# 순수하게 게임 화면만 그리는 함수
+def draw_world():
+    gameworld.render()
     if ui:
         ui.draw()
 
+# 실제 플레이 모드에서 호출되는 함수
+def draw():
+    clear_canvas()
+    draw_world()   # 위에서 만든 함수를 호출
     update_canvas()
 
 
