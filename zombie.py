@@ -23,6 +23,7 @@ class Zombie:
         self.frame_height = 57
         self.scale = 3
         self.dir = -1
+        self.facing = -1
         self.speed = 1
         self.frame_time = 0
         self.frame_delay = 0.3
@@ -63,12 +64,20 @@ class Zombie:
             screen_x = self.world_x - self.stage.scroll_x
             player_x = self.stage.player.x
 
-            # 좀비가 플레이어보다 왼쪽 -> 오른쪽(1) 이동
-            if screen_x < player_x:
+            # 플레이어와의 거리 차이 계산
+            dist = player_x - screen_x
+
+            # 거리가 10픽셀 이내면 멈춤 (진동 방지)
+            if abs(dist) < 10:
+                self.dir = 0
+
+            elif dist > 0:
                 self.dir = 1
-            # 좀비가 플레이어보다 오른쪽 -> 왼쪽(-1) 이동
+                self.facing = 1  # 바라보는 방향 갱신
+
             else:
                 self.dir = -1
+                self.facing = -1  # 바라보는 방향 갱신
 
         # 4. 이동 및 애니메이션
         self.world_x += self.dir * self.speed
@@ -110,17 +119,16 @@ class Zombie:
         screen_x = self.world_x - scroll_x
 
         # 4. 방향에 따른 그리기
-        if self.dir < 0:
-            # 왼쪽(-1)으로 갈 때: 그냥 그리기
+        if self.facing < 0:
+            # 왼쪽(-1)을 보고 있을 때
             self.image.clip_draw(
                 self.frame * self.frame_width, 0,
                 self.frame_width, self.frame_height,
                 screen_x, self.world_y,
                 self.frame_width * self.scale, self.frame_height * self.scale
-
             )
         else:
-            # 오른쪽(1)으로 갈 때: 반전('h')해서 그리기
+            # 오른쪽(1)을 보고 있을 때
             self.image.clip_composite_draw(
                 self.frame * self.frame_width, 0,
                 self.frame_width, self.frame_height,
