@@ -22,7 +22,7 @@ def update():
 def draw():
     clear_canvas()
 
-    game_framework.stack[-2].draw()
+    game_framework.stack[-2].draw_world()
     # 화면 중앙 좌표 계산
     cx, cy = get_canvas_width() // 2, get_canvas_height() // 2
 
