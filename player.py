@@ -298,6 +298,7 @@ class Dead:
         self.player = player
         self.finished = False
         self.finish_time = 0.0
+        self.gameover_triggered = False
 
     def enter(self, e):
         self.player.frame = 0
@@ -305,6 +306,7 @@ class Dead:
         self.finished = False
         self.player.dir_x = 0
         self.player.dir_y = 0
+        self.gameover_triggered = False
 
     def exit(self, e):
         pass
@@ -315,7 +317,9 @@ class Dead:
         p = self.player
         if self.finished:
             if get_time() - self.finish_time > 1.0:
-                    game_framework.push_mode(gameover_mode)  # <--- 여기를 gameover_mode로 변경
+                if self.gameover_triggered == False:  # 아직 안 띄웠다면
+                    game_framework.push_mode(gameover_mode)  # 창을 띄우고
+                    self.gameover_triggered = True  # "띄웠음"
             return
         now = get_time()
         delta = now - p.frame_time
