@@ -93,6 +93,7 @@ class Stage1:
     def set_player(self, player):
         self.player = player
         self.player.is_boss_stage = False
+        self.player.stage = self
 
     def report_death(self, zombie=None):
         if self.stage_cleared:
@@ -121,7 +122,10 @@ class Stage1:
                     self.scroll_x -= self.player.speed
             self.scroll_x = max(0, min(self.scroll_x, self.max_scroll_x))
             self.player.y += self.player.dir_y * self.player.speed
-            self.player.y = max(150, min(self.player.y, 600))
+            min_y = 80
+            max_y = 270
+
+            self.player.y = max(min_y, min(self.player.y, max_y))
 
 
         # 1. 플레이어 공격 <-> 좀비
