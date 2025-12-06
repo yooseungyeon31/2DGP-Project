@@ -61,9 +61,12 @@ class Player:
         self.dir_y = 0
         self.facing = 1
         self.scale = 2.0
-        self.hp = 5
+
+        self.max_hp = 7  # 최대 체력 7개
+        self.hp = 0  # 스테이지 1 시작할 땐 0부터 시작 (파밍해야 함)
+        self.is_boss_stage = False  # 현재 보스전인가?
+
         self.last_hit_time = 0.0
-        self.life_pills = 0
 
         # 이미지 로드
         self.move_image = load_image('player_move.png')
@@ -140,11 +143,20 @@ class Player:
             self.cur_state.enter(None)
 
     def get_hit(self):
+        # 이미 죽어있으면 무시
         if self.cur_state == self.dead:
             return
+
+        # 보스 스테이지가 아니면 데미지를 입지 않음
+        if not self.is_boss_stage:
+
+            return
+
+        # 보스전일 때만 체력 감소
         self.hp -= 1
         self.last_hit_time = get_time()
         print(f"Player got hit! HP: {self.hp}")
+
         if self.hp <= 0:
             print("Player is dead!")
             self.change_state(self.dead)
@@ -156,11 +168,13 @@ class Player:
         half_h = box_height / 2
         return self.x - half_w, self.y - half_h, self.x + half_w, self.y + half_h
 
-    def collect_life_pill(self):
-        self.life_pills += 1
-        if self.hp < 5:
+    def collect_heart(self):
+        # 체력을 회복하는 것이 아니라, 최대치까지 체력을 쌓음
+        if self.hp < self.max_hp:
             self.hp += 1
-        print(f"알약 획득! HP:{self.hp}, 총 {self.life_pills}개")
+            print(f"체력 획득! 현재 HP: {self.hp} / {self.max_hp}")
+        else:
+            print("체력이 가득 찼습니다!")
 
     # 입력 처리
     def move_left(self):
