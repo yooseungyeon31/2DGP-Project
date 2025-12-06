@@ -173,18 +173,17 @@ class Stage1:
             print(f"스폰: {self.total_spawned_count} / {self.total_zombies_required}")  # (테스트용 출력)
 
         #스테이지 클리어 로직
-
-        # 1. "클리어했는지" 감지
         if self.zombies_defeated_count == self.total_zombies_required and not self.stage_cleared:
-            print("===== STAGE CLEAR!=====")
+            print("===== STAGE CLEAR! (5초 대기 시작) =====")
             self.stage_cleared = True  # 1. 플래그를 켠다
             self.clear_time = get_time()  # 2. 현재 시간을 기록한다
 
-            # 2. 클리어했다면 5초 후에 모드를 변경
-            if self.stage_cleared:
-                if get_time() - self.clear_time > 5.0:
-                    print("5초가 지나 스테이지 2로 이동합니다...")
-                    self.is_cleared = True
+        if self.stage_cleared and not self.is_cleared:
+                # 3. 5초가 지났는지 확인
+             if get_time() - self.clear_time > 5.0:
+                print("Stage 1 클리어 신호 전송! (Stage 2로...)")
+
+                self.is_cleared = True
 
     def cleanup(self):
         for z in self.zombies:
