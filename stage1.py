@@ -143,7 +143,7 @@ class Stage1:
 
 
 
-        # 3. 플레이어 몸 <-> 알약
+        # 3. 플레이어 몸 <-> 체력 하트
 
         if self.player:
             player_body_box = self.player.get_bb()
@@ -152,7 +152,7 @@ class Stage1:
                     self.player.collect_heart()
                     self.life_pills.remove(heart)
                     gameworld.remove_object(heart)
-                    break  # 알약은 한 번에 하나만 먹기
+                    break
 
         # 좀비 스폰 로직
         if not self.stage_cleared and \
@@ -180,7 +180,7 @@ class Stage1:
 
             #목표 달성 후 3초가 지났는지 체크
         if self.mission_finished and not self.is_cleared:
-            if get_time() - self.completion_time > 3.0:  # 3초 경과
+            if get_time() - self.completion_time > 2.0:  # 3초 경과
                 print("3초 경과 -> 클리어 창 띄우기!")
                 self.is_cleared = True  # 이제 play_mode로 넘어가도록 신호 보냄
 

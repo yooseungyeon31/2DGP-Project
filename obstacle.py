@@ -22,7 +22,7 @@ class Obstacle:
 
         self.frame_width = 28
         self.frame_height = 29
-        self.scale = 4.0
+        self.scale = 3.0
         # 애니메이션 프레임 정보
         self.animations = {
             Obstacle.STATE_FALLING: [
@@ -64,12 +64,12 @@ class Obstacle:
             self.frame_width * self.scale,
             self.frame_height * self.scale
         )
-        draw_rectangle(*self.get_bb())
+        # draw_rectangle(*self.get_bb())
 
     def get_bb(self):
 
-        half_w = (self.frame_width * self.scale) / 2
-        half_h = (self.frame_height * self.scale) / 2
+        half_w = (self.frame_width * self.scale) / 3.5
+        half_h = (self.frame_height * self.scale) / 3.5
         return self.x - half_w, self.y - half_h, self.x + half_w, self.y + half_h
 
     def remove(self):

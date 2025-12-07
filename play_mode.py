@@ -2,6 +2,7 @@ from pico2d import *
 import game_framework
 import gameworld
 import gameclear_mode
+import stage_clear_mode
 from player import Player
 from stage1 import Stage1
 from stage2 import Stage2
@@ -49,8 +50,13 @@ def handle_events():
 def init():
     global player, stage, ui, current_stage_level
 
+    gameworld.clear()
+
     # 1. 플레이어 생성
     player = Player()
+    gameworld.add_object(player, 1)
+
+
     gameworld.add_object(player, 1)
 
     # 2. UI 생성
@@ -85,8 +91,12 @@ def update():
     # --- 스테이지 클리어 로직 ---
     if stage and stage.is_cleared:
         if current_stage_level == 1:
-            print("PlayMode: Stage 1 클리어! Stage 2로 이동합니다.")
+            print("PlayMode: Stage 1 클리어! 클리어 창 띄우기")
 
+            # 1. 클리어 창을 띄우기 여기서 플레이어가 스페이스 누를 때까지 멈춤)
+            game_framework.push_mode(stage_clear_mode)
+
+            # push_mode가 끝나고  돌아오면, 바로 Stage 2로 교체합니다.
             stage.cleanup()
             gameworld.remove_object(stage)
 
@@ -94,6 +104,7 @@ def update():
             stage = Stage2()
             gameworld.add_object(stage, 0)
             stage.set_player(player)
+            print("PlayMode: Stage 2(보스전) 시작!")
 
         elif current_stage_level == 2:
             print("PlayMode: Stage 2 클리어! 엔딩으로...")

@@ -1,6 +1,5 @@
 import game_framework
 from pico2d import *
-
 import instruction_mode
 import how_to_play_mode
 
@@ -10,15 +9,25 @@ BUTTON_Y = 50
 BUTTON_W = 150
 BUTTON_H = 100
 
+bgm = None
+
 
 def init():
-    global image, button_image
+    global image, button_image,bgm
+
     image = load_image('title.png')
 
     try:
         button_image = load_image('help_button.png')
     except:
         button_image = None
+
+        # [2] 음악 로드 및 재생
+    if bgm is None:  # 처음 실행될 때만 로드
+        bgm = load_music('game_bgm.mp3')  # 파일명 확인!
+        bgm.set_volume(64)
+
+    bgm.repeat_play()
 
 
 def finish():

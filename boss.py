@@ -43,7 +43,7 @@ class Boss:
         self.dead_start_time = 0
 
         # --- 체력 관련 설정 ---
-        self.max_hp = 20
+        self.max_hp = 18
         self.hp = self.max_hp
 
 
