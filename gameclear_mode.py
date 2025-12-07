@@ -6,6 +6,9 @@ def init():
     global image
     image = load_image('gameclear.png')
 
+    if title_mode.bgm:
+        title_mode.bgm.stop()
+
 def finish():
     global image
     del image

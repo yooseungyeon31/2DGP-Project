@@ -7,6 +7,9 @@ def init():
     global image
     image = load_image('gameover.png')
 
+    if title_mode.bgm:
+        title_mode.bgm.stop()
+
 
 def finish():
     global image
@@ -40,7 +43,7 @@ def handle_events():
         elif event.type == SDL_KEYDOWN:
             if event.key == SDLK_ESCAPE:
                 game_framework.quit()
-            # [수정] 스페이스바를 누르면 타이틀 화면으로 이동
+            # -스페이스바를 누르면 타이틀 화면으로 이동
             elif event.key == SDLK_SPACE:
                 game_framework.change_mode(title_mode)
 
