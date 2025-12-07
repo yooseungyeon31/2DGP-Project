@@ -134,11 +134,7 @@ class Player:
     def draw(self):
         self.cur_state.draw()
 
-        draw_rectangle(*self.get_bb())
 
-        if self.cur_state == self.attack:
-
-            draw_rectangle(*self.get_attack_bb())
 
     def change_state(self, new_state):
         if self.cur_state != new_state:

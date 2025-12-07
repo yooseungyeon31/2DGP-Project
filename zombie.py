@@ -137,7 +137,7 @@ class Zombie:
                 self.frame_width * self.scale, self.frame_height * self.scale
             )
 
-        draw_rectangle(*self.get_bb())
+
     def get_bb(self):
         if self.cur_state == ZombieState.DYING:
             return 0, 0, 0, 0
