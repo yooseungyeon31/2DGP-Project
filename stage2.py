@@ -46,6 +46,16 @@ class Stage2:
         self.obstacles = []
         self.is_cleared = False
 
+        # 타이틀(메인)에서 흘러나오던 음악 끄기
+        if title_mode.bgm:
+            title_mode.bgm.stop()
+
+        # 보스전 음악 로드 및 재생
+        #
+        self.bgm = load_music('boss.mp3')
+        self.bgm.set_volume(64)
+        self.bgm.repeat_play()
+
         # 장애물 타이머
         self.burst_count = 5
         self.burst_interval = 5.0
@@ -164,6 +174,8 @@ class Stage2:
 
 
     def cleanup(self):
+
+        self.bgm.stop()
         if self.boss:
             gameworld.remove_object(self.boss)
             self.boss = None
