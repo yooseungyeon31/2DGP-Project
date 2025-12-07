@@ -4,7 +4,6 @@ import game_framework
 
 def init():
     global image
-
     image = load_image('stage1clear.png')
 
 
@@ -20,11 +19,18 @@ def update():
 def draw():
     clear_canvas()
 
-    # 캔버스(화면) 크기 가져오기
+    # ---------------------------------------------------------
+    # [핵심] 바로 아래에 깔려있는 PlayMode(Stage 1)를 먼저 그립니다.
+    # 이렇게 하면 게임 화면이 그대로 멈춘 상태로 배경에 깔립니다.
+    # ---------------------------------------------------------
+    game_framework.stack[-2].draw_world()
+
+    # 캔버스 크기 가져오기
     cw = get_canvas_width()
     ch = get_canvas_height()
 
-
+    # 그 위에 클리어 이미지를 덮어씌웁니다.
+    # (이미지가 투명 배경(.png)이라면 게임 화면이 비쳐서 더 멋질 겁니다!)
     image.draw(cw // 2, ch // 2, cw, ch)
 
     update_canvas()
