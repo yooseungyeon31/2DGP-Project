@@ -90,6 +90,9 @@ class Stage1:
         self.clear_time = 0.0  # 클리어한 시간을 기록
         self.is_cleared = False # 스테이지 클리어 여부
 
+        self.mission_finished = False  # 좀비는 다 잡았는데, 아직 대기 중인 상태
+        self.completion_time = 0.0
+
     def set_player(self, player):
         self.player = player
         self.player.is_boss_stage = False
@@ -109,6 +112,8 @@ class Stage1:
 
         self.zombies_defeated_count += 1
         print(f"처치: {self.zombies_defeated_count} / {self.total_zombies_required}")
+
+
     def update(self):
         if self.player:
 
@@ -166,17 +171,19 @@ class Stage1:
             print(f"스폰: {self.total_spawned_count} / {self.total_zombies_required}")  # (테스트용 출력)
 
         #스테이지 클리어 로직
-        if self.zombies_defeated_count == self.total_zombies_required and not self.stage_cleared:
-            print("===== STAGE CLEAR! (5초 대기 시작) =====")
-            self.stage_cleared = True  # 1. 플래그를 켠다
-            self.clear_time = get_time()  # 2. 현재 시간을 기록한다
+            #좀비 처치 목표 달성 시점 체크
+        if not self.mission_finished and self.zombies_defeated_count >= self.total_zombies_required:
+            print("목표 달성! 아이템 획득 시간 3초 대기...")
+            self.mission_finished = True  # 목표 달성 플래그 켜기
+            self.completion_time = get_time()  # 달성 시각 기록
+            self.stage_cleared = True  # 스폰 중지
 
-        if self.stage_cleared and not self.is_cleared:
-                # 3. 5초가 지났는지 확인
-             if get_time() - self.clear_time > 5.0:
-                print("Stage 1 클리어 신호 전송! (Stage 2로...)")
+            #목표 달성 후 3초가 지났는지 체크
+        if self.mission_finished and not self.is_cleared:
+            if get_time() - self.completion_time > 3.0:  # 3초 경과
+                print("3초 경과 -> 클리어 창 띄우기!")
+                self.is_cleared = True  # 이제 play_mode로 넘어가도록 신호 보냄
 
-                self.is_cleared = True
 
     def cleanup(self):
         for z in self.zombies:
