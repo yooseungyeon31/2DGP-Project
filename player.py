@@ -13,11 +13,15 @@ class Attack:
         self.finished = False
         self.already_hit = False
 
+
+
     def enter(self, e):
         self.player.attack_frame = 0
         self.player.frame_time = get_time()
         self.finished = False
         self.already_hit = False
+
+        self.player.attack_sound.play()
     def exit(self, e):
         pass
 
@@ -67,6 +71,9 @@ class Player:
         self.is_boss_stage = False  # 현재 보스전인가?
 
         self.last_hit_time = 0.0
+
+        self.attack_sound = load_wav('swing.wav')
+        self.attack_sound.set_volume(100)
 
         # 이미지 로드
         self.move_image = load_image('player_move.png')
