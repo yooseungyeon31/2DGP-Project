@@ -74,8 +74,8 @@ class Boss:
         if self.cur_state == BossState.DEAD:
             return -1000, -1000, -1000, -1000
 
-        half_w = (self.frame_width * self.scale) / 2 - 350
-        half_h = (self.frame_height * self.scale) / 2 - 200
+        half_w = (self.frame_width * self.scale) / 2 - 340
+        half_h = (self.frame_height * self.scale) / 2 - 180
 
         bb_offset_x = -30
         bb_offset_y = 0
