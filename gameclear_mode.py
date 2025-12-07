@@ -3,15 +3,20 @@ import game_framework
 import title_mode
 
 def init():
-    global image
+    global image, win_sound
     image = load_image('gameclear.png')
 
     if title_mode.bgm:
         title_mode.bgm.stop()
 
+    win_sound = load_wav('win.wav')
+    win_sound.set_volume(64)  # 소리 크기 조절 (0~128)
+    win_sound.play()
+
 def finish():
-    global image
+    global image, win_sound
     del image
+    del win_sound
 
 def update():
     pass
